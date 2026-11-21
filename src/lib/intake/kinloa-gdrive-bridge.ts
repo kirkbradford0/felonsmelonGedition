@@ -22,7 +22,12 @@
 
 import { createHash } from "node:crypto";
 import { MIN_RATE_LIMIT_MS, type RawFetch } from "../fm-fetch";
-import type { RawRecord } from "../fm-record-filter";
+import { classifyDisposition, type RawRecord } from "../fm-record-filter";
+import { detectOpenCaseOrInvestigation } from "../membrane-boundary";
+import {
+  DEFAULT_SPARKY_CONTEXT_INDEX,
+  type SparkyContextIndexEntry,
+} from "../coaches/sparky-goal-alignment";
 
 export const KINLOA_STAGING_ACCOUNT = "kinloaslate@gmail.com";
 export const KINLOA_STAGING_FOLDER = "FM_01_KINLOA_BS4_STAGING_INBOX";
@@ -235,5 +240,125 @@ export function promoteKinloaStagingToPrimaryDrive(
       column3CompatibleRecords,
       rawFetchReceipt,
     },
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * PINSFORCONS & WHITE-LABEL MAIL PRE-SEND LEGWORK VERIFICATION GATE
+ *
+ * "When someone tries to make shit up, I don't send because the legwork
+ *  roots it out."
+ *
+ * Cross-checks any outbound white-label physical letter / PinsForCons mail
+ * against:
+ *   1. Verified docket dispositions from the Kinloa -> Primary GDrive legwork
+ *      (blocks fabricated "charges were dismissed / never convicted" claims when
+ *      the verified docket disposition is a conviction).
+ *   2. Context Index #4937 Active No-Contact Order (blocks physical mail to a
+ *      protected person before Lob/Click2Mail ever prints a single page).
+ *   3. Warrant-Safe Open-Case Flush (blocks mailing unadjudicated confessions).
+ * ------------------------------------------------------------------ */
+
+export interface WhiteLabelLetterCandidate {
+  msgId: string;
+  channel: "white_label_print_mail" | "pins_for_cons_card" | "court_or_employer_letter";
+  senderUserId: string;
+  recipientName: string;
+  recipientRelationship?: "employer" | "court" | "spouse_or_ex" | "inmate" | "family" | "other";
+  subject: string;
+  bodyText: string;
+}
+
+export interface LegworkVerificationResult {
+  allowWhiteLabelSend: boolean;
+  status:
+    | "CLEARED_BY_LEGWORK"
+    | "HOLD_FABRICATION_DETECTED"
+    | "BLOCKED_NO_CONTACT_ORDER_4937"
+    | "BLOCKED_OPEN_CASE_FLUSH";
+  discrepanciesRootedOut: string[];
+  verifiedDocketCount: number;
+}
+
+const FALSE_EXONERATION_CLAIM_PATTERNS: RegExp[] = [
+  /\b(all charges were dismissed|everything was dismissed|completely dismissed)\b/i,
+  /\b(never convicted|no convictions? on my record|clean criminal record|zero convictions)\b/i,
+  /\b(fully expunged and sealed by the court)\b/i,
+];
+
+export function verifyWhiteLabelLetterAgainstLegwork(input: {
+  letter: WhiteLabelLetterCandidate;
+  verifiedPlacementBundle: PrimaryDrivePlacementBundle;
+  contextIndex?: SparkyContextIndexEntry[];
+}): LegworkVerificationResult {
+  const discrepancies: string[] = [];
+  const combinedText = `${input.letter.subject}\n${input.letter.bodyText}`;
+  const catalog = input.contextIndex ?? DEFAULT_SPARKY_CONTEXT_INDEX;
+
+  // 1. Check Context Index #4937 (Active No-Contact Order — never print/mail to a protected person)
+  const activeNoContact = catalog.find(
+    (c) => c.context_id === "4937" && c.isAdjudicatedLegalFact,
+  );
+  if (
+    activeNoContact &&
+    (input.letter.recipientRelationship === "spouse_or_ex" ||
+      /\b(my wife|my ex|forgive me|take me back)\b/i.test(combinedText))
+  ) {
+    discrepancies.push(
+      `Context #4937 Violation: Active court no-contact restriction prohibits mailing via ${input.letter.channel} (${activeNoContact.statute_reference?.citation ?? "protective order statute"}).`,
+    );
+    return {
+      allowWhiteLabelSend: false,
+      status: "BLOCKED_NO_CONTACT_ORDER_4937",
+      discrepanciesRootedOut: discrepancies,
+      verifiedDocketCount: input.verifiedPlacementBundle.column3CompatibleRecords.length,
+    };
+  }
+
+  // 2. Check Warrant-Safe Open-Case Flush (never put unadjudicated open-case confessions in physical mail)
+  const openCase = detectOpenCaseOrInvestigation(combinedText);
+  if (openCase.detected) {
+    discrepancies.push(
+      "Warrant-Safe Open-Case Rule: Letter contains unadjudicated open-case or active-investigation admissions. Refusing to print or mail.",
+    );
+    return {
+      allowWhiteLabelSend: false,
+      status: "BLOCKED_OPEN_CASE_FLUSH",
+      discrepanciesRootedOut: discrepancies,
+      verifiedDocketCount: input.verifiedPlacementBundle.column3CompatibleRecords.length,
+    };
+  }
+
+  // 3. Cross-check claims in letter against verified docket dispositions from Kinloa -> Primary GDrive legwork
+  const verifiedRecords = input.verifiedPlacementBundle.column3CompatibleRecords;
+  const hasVerifiedConviction = verifiedRecords.some(
+    (rec) => classifyDisposition(rec.disposition) === "conviction",
+  );
+
+  if (hasVerifiedConviction) {
+    for (const pattern of FALSE_EXONERATION_CLAIM_PATTERNS) {
+      const match = combinedText.match(pattern);
+      if (match) {
+        discrepancies.push(
+          `Legwork Fact-Check Mismatch: Letter claims "${match[0]}", but verified docket legwork (${input.verifiedPlacementBundle.sourceManifestId}) contains an adjudicated conviction. Do not send fabricated claims.`,
+        );
+      }
+    }
+  }
+
+  if (discrepancies.length > 0) {
+    return {
+      allowWhiteLabelSend: false,
+      status: "HOLD_FABRICATION_DETECTED",
+      discrepanciesRootedOut: discrepancies,
+      verifiedDocketCount: verifiedRecords.length,
+    };
+  }
+
+  return {
+    allowWhiteLabelSend: true,
+    status: "CLEARED_BY_LEGWORK",
+    discrepanciesRootedOut: [],
+    verifiedDocketCount: verifiedRecords.length,
   };
 }
