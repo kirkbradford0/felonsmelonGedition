@@ -25,6 +25,74 @@ export type BusinessStream =
   | "STREAM_B_PROFESSIONAL_EDUCATION"
   | "STREAM_C_INSTITUTIONAL_COHORTS";
 
+export interface StreamSequencingState {
+  /** Step 1: Public-docket outreach + Free Kits (FK1-FK4) put FM in the user's mouth first */
+  step1DirectUserTractionActive: boolean;
+  /** Step 2: Market to attorneys, IOP clinicians, and referrers after users bring FM to them */
+  step2ProfessionalReferrerPullActive: boolean;
+  /** Step 3: Converge Step 1 + Step 2 into the March Utah Funding Window for institutional cohorts */
+  step3MarchUtahCohortFundingReady: boolean;
+  targetFundingWindow: "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW";
+}
+
+/**
+ * Enforces Kirk Bradford's Non-Negotiable 1 -> 2 -> 3 Sequencing Rule:
+ * - Step 1 (Direct User / Outreach & Free Kits) MUST precede Step 2 (Attorneys/Clinicians/Referrers).
+ *   Reversing 1 and 2 is a non-starter (top-down without user trust reads as surveillance).
+ * - Step 1 + Step 2 MUST both be active before unlocking Step 3 (March Utah Cohort Funding Window).
+ */
+export function validateStreamSequencingOrder(state: {
+  step1DirectUserTractionActive: boolean;
+  step2ProfessionalReferrerPullActive: boolean;
+  step3MarchUtahCohortFundingReady: boolean;
+}): {
+  validOrder: boolean;
+  violationReason: string | null;
+  nextStrategicMove: string;
+  targetFundingWindow: "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW";
+} {
+  if (state.step2ProfessionalReferrerPullActive && !state.step1DirectUserTractionActive) {
+    return {
+      validOrder: false,
+      violationReason:
+        "NON-STARTER ORDER REVERSAL: Cannot market Stream 2 (clinicians/attorneys/referrers) before Stream 1 (direct user adoption via outreach & Free Kits) puts the word in the user's mouth.",
+      nextStrategicMove:
+        "Run Step 1 first: deploy public-docket outreach & Post-Citation/Arrest Free Kits (FK1–FK4) directly to users.",
+      targetFundingWindow: "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW",
+    };
+  }
+
+  if (
+    state.step3MarchUtahCohortFundingReady &&
+    (!state.step1DirectUserTractionActive || !state.step2ProfessionalReferrerPullActive)
+  ) {
+    return {
+      validOrder: false,
+      violationReason:
+        "PREMATURE COHORT PITCH: Stream 3 (March Utah Cohort Funding) requires both Stream 1 (active user word-of-mouth) and Stream 2 (attorney/clinician champions) to be active first.",
+      nextStrategicMove: !state.step1DirectUserTractionActive
+        ? "Activate Step 1 (direct user outreach & Free Kits) first."
+        : "Activate Step 2 (attorney & IOP clinician referral loop) so both streams converge for the March Utah funding window.",
+      targetFundingWindow: "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW",
+    };
+  }
+
+  const nextStrategicMove = !state.step1DirectUserTractionActive
+    ? "Step 1: Launch direct-to-user outreach & Free Kits (FK1–FK4) to put FM in the user's mouth."
+    : !state.step2ProfessionalReferrerPullActive
+      ? "Step 2: Turn user word-of-mouth & Attorney Triage referrals into clinician/attorney adoption (Stream B)."
+      : !state.step3MarchUtahCohortFundingReady
+        ? "Step 3: Package Stream 1 + Stream 2 feasibility evidence for the March Utah Funding Window (Stream C cohort)."
+        : "All 3 streams aligned in 1 -> 2 -> 3 order for the March Utah Funding Window.";
+
+  return {
+    validOrder: true,
+    violationReason: null,
+    nextStrategicMove,
+    targetFundingWindow: "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW",
+  };
+}
+
 export interface DownstreamActivationEntry {
   id: string;
   component: string;

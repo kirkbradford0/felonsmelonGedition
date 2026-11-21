@@ -4,11 +4,44 @@ const { loadTypeScriptModule } = require("../test-utils/load-typescript-module")
 
 const {
   DOWNSTREAM_ACTIVATION_REGISTER,
+  validateStreamSequencingOrder,
   resolveReleaseLifecycleStage,
   computeAvailableAuthorizedBalance,
   evaluateParticipantAccessPermissions,
   evaluateSyntheticPilotCohort,
 } = loadTypeScriptModule("./operation-first-100.ts", __dirname);
+
+test("0. Founder 1 -> 2 -> 3 Sequencing Rule blocks reversing user-first vs. referrer marketing and anchors to March Utah Funding Window", () => {
+  // Reversing Step 1 and Step 2 is rejected as a non-starter
+  const reversed = validateStreamSequencingOrder({
+    step1DirectUserTractionActive: false,
+    step2ProfessionalReferrerPullActive: true,
+    step3MarchUtahCohortFundingReady: false,
+  });
+  assert.equal(reversed.validOrder, false);
+  assert.match(reversed.violationReason, /NON-STARTER ORDER REVERSAL/);
+
+  // Jumping to Step 3 (Cohort) without Step 1 + Step 2 is rejected
+  const prematureCohort = validateStreamSequencingOrder({
+    step1DirectUserTractionActive: true,
+    step2ProfessionalReferrerPullActive: false,
+    step3MarchUtahCohortFundingReady: true,
+  });
+  assert.equal(prematureCohort.validOrder, false);
+  assert.match(prematureCohort.violationReason, /PREMATURE COHORT PITCH/);
+
+  // Proper 1 -> 2 -> 3 sequence passes and targets March Utah appropriations/grant window
+  const validProgression = validateStreamSequencingOrder({
+    step1DirectUserTractionActive: true,
+    step2ProfessionalReferrerPullActive: true,
+    step3MarchUtahCohortFundingReady: true,
+  });
+  assert.equal(validProgression.validOrder, true);
+  assert.equal(
+    validProgression.targetFundingWindow,
+    "UTAH_MARCH_APPROPRIATIONS_AND_GRANT_WINDOW",
+  );
+});
 
 test("1. All 11 Operation First 100 downstream components are registered and disabled by default in Phase 0", () => {
   assert.equal(DOWNSTREAM_ACTIVATION_REGISTER.length, 11);

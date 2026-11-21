@@ -1,7 +1,21 @@
 # OPERATION FIRST 100 — PHASE GATES & ACTIVATION ROADMAP (`PHASE_GATES.md`)
 
-> **Target Window:** November 2026 – July 2027
+> **Target Window:** November 2026 – July 2027 (Anchored to the **March Utah Funding Window**)
 > **Rule:** No phase or module advances without verifiable evidence of its gate criteria. Missing data or unexecuted agreements keep a component in `PLACEHOLDER` or `BLOCKED` status.
+
+---
+
+## 0. Founder's Non-Negotiable 1 → 2 → 3 Sequencing Doctrine (Never Reverse the Order)
+
+1. **STEP 1 — Direct to the Person First (Stream A + Public-Record Outreach / Free Kits `FK1–FK4`)**:
+   - Use public-docket/citation outreach and the Free Kits (`/lp/citation-hack`, `/lp/resource-kit`, `/lp/reentry-stability`, `/start/triage`) to put Felon's Melon directly into the user's hands first—showing them in Column 2 what public scrapers already say about them and giving them a warrant-safe tool they own.
+   - **Why Step 1 must come first:** Put the word in the user's mouth from the bottom up. If you go top-down through institutions first, justice-impacted users reject the platform as surveillance ("copware").
+2. **STEP 2 — Market to the Referrers Who Talk to Users (Stream B: Attorneys, IOP Clinicians, Treatment Providers)**:
+   - Once users are walking into defense attorney offices and IOP treatment groups carrying their FM Dossier, Treatment Schedule Juggler, and Attorney Triage referrals, market Stream B (*Building a Life Worth Being Present In* + Partner Referral Kits) to the professionals who advise them.
+   - Reversing Step 1 and Step 2 is a non-starter; sequencing Step 1 → Step 2 creates organic pull from both the client and the practitioner.
+3. **STEP 3 — Converge Stream 1 + Stream 2 into the March Utah Funding Window (Stream C: Institutional Cohorts)**:
+   - **March is Utah's critical legislative appropriations and grant funding window** (Utah General Session wraps early March; CCJJ / DHHS / Justice Reinvestment Initiative grant cycles align to the March/Q1-Q2 fiscal gate).
+   - By locking in Stream 1 (Active Users) + Stream 2 (Clinician & Attorney Champions) between November and February, Felon's Melon enters the **March Utah Funding Window** with live feasibility data and bottom-up + professional validation to unlock Stream 3 (Institutional Cohort funding).
 
 ---
 
