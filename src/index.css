@@ -1,0 +1,575 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --font-fm-display: "Courier Prime", "Courier New", Courier, monospace;
+  --font-fm-billboard: "Space Grotesk", Inter, system-ui, -apple-system, sans-serif;
+  --font-fm-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-fm-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-card: #161616;
+  --accent-green: #00ff41;
+  --accent-gold: #ffd700;
+  --accent-red: #ff3b3b;
+  --accent-yellow: #ffb800;
+  --text-primary: #f5f5f5;
+  --text-secondary: #888888;
+  --border: #222222;
+  --fm-bg: #0a0a0a;
+  --fm-surface: #111318;
+  --fm-surface-raised: #181c22;
+  --fm-surface-soft: #1d222a;
+  --fm-body: #f5f5f5;
+  --fm-cream: #f5f5f5;
+  --fm-muted: #8a8a8a;
+  --fm-border: rgba(255, 255, 255, 0.08);
+  --fm-border-strong: rgba(255, 255, 255, 0.16);
+  --fm-border-accent: rgba(0, 255, 65, 0.28);
+  --fm-melon: #00ff41;
+  --fm-melon-rgb: 0, 255, 65;
+  --fm-melon-dim: rgba(0, 255, 65, 0.1);
+  --fm-pink: #ff5a7a;
+  --fm-pink-rgb: 255, 90, 122;
+  --fm-pink-dim: rgba(255, 90, 122, 0.12);
+  --fm-pink-soft: rgba(255, 90, 122, 0.2);
+  --fm-pink-aura: rgba(255, 90, 122, 0.34);
+  --fm-gold: #ffd700;
+  --fm-gold-light: #ffe36e;
+  --fm-green: #00ff41;
+  --fm-red: #ff4d4d;
+  --fm-yellow: #ffe36e;
+  --fm-blue: #8db5ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fm-bg);
+  color: var(--fm-body);
+  font-family: var(--font-fm-body), Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  background-image:
+    radial-gradient(circle at top center, rgba(0, 255, 65, 0.08) 0%, transparent 28%),
+    linear-gradient(180deg, #0a0a0a 0%, #0d0f13 52%, #0a0a0a 100%);
+}
+
+body::before {
+  content: "";
+  display: none;
+}
+
+body::after {
+  content: "";
+  display: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(var(--fm-melon-rgb), 0.45);
+  color: #ffffff;
+}
+
+#__next,
+main,
+section,
+header,
+aside {
+  position: relative;
+  z-index: 1;
+}
+
+.fm-display {
+  font-family: var(--font-fm-display), Georgia, serif;
+  letter-spacing: 0;
+}
+
+.fm-reading {
+  font-family: var(--font-fm-body), Arial, sans-serif;
+  line-height: 1.75;
+}
+
+.fm-kicker {
+  color: var(--fm-melon);
+  font-size: 11px;
+  font-family: var(--font-fm-mono), monospace;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.fm-muted {
+  color: var(--fm-muted);
+}
+
+.fm-card {
+  border: 1px solid var(--fm-border);
+  border-radius: 8px;
+  background: rgba(17, 19, 24, 0.94);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+}
+
+.fm-card-strong {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0)),
+    rgba(17, 19, 24, 0.96);
+  border-radius: 8px;
+  box-shadow:
+    0 0 32px rgba(var(--fm-melon-rgb), 0.08),
+    0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.fm-signal-chip {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0)),
+    rgba(17, 19, 24, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 0 18px rgba(var(--fm-pink-rgb), 0.08);
+}
+
+.fm-button-primary {
+  border: 1px solid var(--fm-melon);
+  background: var(--fm-melon);
+  color: #000000;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.fm-button-primary:hover {
+  background: #00e63a;
+  color: #000000;
+  transform: translateY(-1px);
+}
+
+.fm-button-signal {
+  border: 1px solid rgba(var(--fm-pink-rgb), 0.48);
+  background: linear-gradient(180deg, rgba(var(--fm-pink-rgb), 0.22), rgba(var(--fm-pink-rgb), 0.14));
+  color: #fff4f7;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.fm-button-signal:hover {
+  border-color: rgba(var(--fm-pink-rgb), 0.82);
+  box-shadow: 0 0 22px rgba(var(--fm-pink-rgb), 0.18);
+  transform: translateY(-1px);
+}
+
+.fm-button-secondary {
+  border: 1px solid var(--fm-border);
+  background: transparent;
+  color: var(--fm-cream);
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.fm-button-secondary:hover {
+  border-color: var(--fm-gold);
+  background: rgba(201, 168, 76, 0.08);
+  color: var(--fm-gold-light);
+  transform: translateY(-1px);
+}
+
+.fm-input {
+  border: 1px solid var(--fm-border);
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--fm-body);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.fm-input::placeholder {
+  color: rgba(246, 241, 235, 0.34);
+}
+
+.fm-input:focus {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(var(--fm-melon-rgb), 0.35);
+  outline: none;
+}
+
+@keyframes fmSignalPulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 18px rgba(var(--fm-pink-rgb), 0.1);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.015);
+    box-shadow: 0 0 0 1px rgba(var(--fm-pink-rgb), 0.28), 0 0 28px rgba(var(--fm-pink-rgb), 0.24);
+  }
+}
+
+@keyframes fmSignalAura {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.fm-signal-pulse {
+  animation: fmSignalPulse 4.8s ease-in-out infinite;
+}
+
+.fm-signal-aura {
+  animation: fmSignalAura 6.5s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────────────── */
+/* Onboarding entrance ramp - Tesla intro + gender selection animations  */
+/* ─────────────────────────────────────────────────────────────────────── */
+
+/* Tesla electric flicker - subtle 3.5s loop */
+@keyframes teslaFlicker {
+  0%, 93%, 96%, 100% { opacity: 1; filter: drop-shadow(0 0 12px #39FF14); }
+  94% { opacity: 0.5; filter: drop-shadow(0 0 4px #39FF14); }
+  95% { opacity: 0.9; filter: drop-shadow(0 0 24px #39FF14); }
+}
+.tesla-figure {
+  animation: teslaFlicker 3.5s infinite;
+}
+
+/* Spark particle drift - used by dynamically spawned particles */
+@keyframes sparkDrift {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  40% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0.8; }
+  100% { transform: translate(calc(var(--dx) * 2.2), calc(var(--dy) * 2.2)) scale(0); opacity: 0; }
+}
+.spark-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #39FF14;
+  box-shadow: 0 0 6px 2px #39FF14;
+  animation: sparkDrift 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+/* Gender card pulse glow on selection */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 12px 3px #39FF1444; }
+  50% { box-shadow: 0 0 30px 8px #39FF1488; }
+}
+
+/* Card base + variants */
+.fm-card-onboarding {
+  background: #14141a;
+  border: 1px solid #2a2a35;
+  border-radius: 1rem;
+  transition: all 0.3s ease-out;
+  cursor: pointer;
+}
+.fm-card-onboarding:hover {
+  border-color: #39FF14;
+  box-shadow: 0 0 24px 6px #39FF1433;
+}
+.fm-card-onboarding-selected {
+  border-color: #39FF14 !important;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Primary CTA button - pill, neon green */
+.fm-btn-primary {
+  background: #39FF14;
+  color: #000;
+  font-weight: 600;
+  padding: 0.75rem 2rem;
+  border-radius: 9999px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.fm-btn-primary:hover {
+  filter: brightness(1.1);
+}
+.fm-btn-primary:active {
+  transform: scale(0.95);
+}
+
+/* Why we ask link */
+.fm-why-link {
+  color: #39FF14;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.fm-why-link:hover {
+  opacity: 0.75;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* NEW USER TOUR BUTTON ANIMATIONS                                   */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes newUserGlow {
+  0%, 100% {
+    box-shadow: 0 0 32px rgba(0, 255, 65, 0.32),
+                0 0 64px rgba(0, 255, 65, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 48px rgba(0, 255, 65, 0.48),
+                0 0 96px rgba(0, 255, 65, 0.18);
+  }
+}
+
+@keyframes newUserBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.fm-new-user-glow {
+  animation: newUserGlow 3s ease-in-out infinite,
+             newUserBounce 2.5s ease-in-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* TOUR CLICK HERE BUTTON ANIMATIONS                                 */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes tourClickPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(0, 255, 65, 0.12),
+                inset 0 0 8px rgba(0, 255, 65, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(0, 255, 65, 0.24),
+                inset 0 0 16px rgba(0, 255, 65, 0.16);
+  }
+}
+
+@keyframes tourArrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+.fm-tour-click-animate {
+  animation: tourClickPulse 2s ease-in-out infinite,
+             tourArrowBounce 1.2s ease-in-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* BUTTON STATE ANIMATIONS                                           */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes signalAlert {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 122, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(255, 90, 122, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 122, 0);
+  }
+}
+
+.fm-signal-pulse {
+  animation: signalAlert 2s ease-out infinite;
+}
+
+@keyframes spinnerRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fm-button-spinner {
+  animation: spinnerRotate 1s linear infinite;
+}
+
+@keyframes successCheckmark {
+  0% {
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.fm-button-success {
+  animation: successCheckmark 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* BUTTON GROUPING UTILITIES                                         */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.fm-button-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fm-button-group-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fm-button-group-vertical > * {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .fm-button-responsive {
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .fm-button-group-responsive {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .fm-button-group-responsive > button {
+    width: 100%;
+  }
+}
+
+/* Paper-first output. Screen chrome opts out with Tailwind's print:hidden;
+   this block only fixes ink, type, wrapping, and page breaks. */
+@media print {
+  @page {
+    margin: 0.75in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+    overflow: visible !important;
+  }
+
+  main {
+    background: transparent !important;
+  }
+
+  main,
+  main * {
+    color: #111111 !important;
+  }
+
+  /* Paper never carries controls: any print path (Ctrl+P or the Print button)
+     drops buttons, form fields, and navigation. */
+  button,
+  input,
+  select,
+  textarea,
+  nav,
+  footer {
+    display: none !important;
+  }
+
+  .fm-print-sheet {
+    display: block !important;
+    color: #111111 !important;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .fm-print-sheet,
+  .fm-print-sheet * {
+    background: transparent !important;
+    color: #111111 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .fm-print-sheet h1 {
+    margin: 0 0 12pt;
+    font-size: 18pt;
+    line-height: 1.25;
+    break-after: avoid;
+  }
+
+  .fm-print-sheet pre {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12pt;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .fm-print-sheet .fm-print-footer {
+    margin-top: 18pt;
+    font-size: 9pt;
+    color: #555555 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  pre,
+  blockquote {
+    break-inside: auto;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none;
+  }
+}

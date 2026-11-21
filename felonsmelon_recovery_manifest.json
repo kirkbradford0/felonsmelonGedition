@@ -1,0 +1,98 @@
+{
+  "session": {
+    "id": "unattended-sweep-2026-10-31",
+    "date": "2026-10-31",
+    "agent": "Hermes (FM ops sweep, autonomous 3h brief)",
+    "scope": "Local C: sweep (D: unmounted this session)",
+    "safety": "Local commits only. NO pushes (push = auto prod deploy on fm-launch origin). No secrets printed or moved."
+  },
+  "primary_repo": {
+    "path": "C:/Users/kirkb/fm-launch",
+    "remote": "https://github.com/kirkbradford0/felonsmelonkirkbradford0gmail",
+    "branch": "fm-spingo-member",
+    "head": "c303f28 (2026-10-22)",
+    "vs_origin_main": "4 ahead, 0 behind (origin/main = 17b9fb9, the 2026-10-12 prod push)",
+    "test_suite": "455/455 pass, node --test, 6.5s"
+  },
+  "trees_found": [
+    {
+      "path": "C:/Users/kirkb/fm-launch",
+      "classification": "PRIMARY_WORKING_REPO",
+      "evidence": "Newest git history (HEAD 2026-10-22), origin wired, full src/app tree, supabase/migrations x44+, 40+ test files, 10 untracked docs from DeepSeek/handoff work"
+    },
+    {
+      "path": "C:/Users/kirkb/Sparkypost/FelonsMelon-Live",
+      "classification": "STALE_CHECKOUT (fossil-labeled)",
+      "evidence": "Has _FOSSIL_READ_ME_FIRST.md (2026-10-03), .git at 1cc9178 (2026-08-30, ancestor of current main), .vercel link dir, .next build cache"
+    },
+    {
+      "path": "C:/Users/kirkb/felons-melon/felonsmelonkirkbradford0gmail/FelonsMelon-Live",
+      "classification": "LOOSE_STALE_COPY",
+      "evidence": "14,048 files, NO .git, node_modules heavy, dated ~2026-07-25 era. Matches registry 'canonical' path but is a dead copy, not a repo"
+    },
+    {
+      "path": "C:/Users/kirkb/Sparkypost/fm-main-wt",
+      "classification": "FOSSILIZED_WORKTREE",
+      "evidence": "_FOSSIL_READ_ME_FIRST.md present. MEMORY.md note 'fm-main-wt gone' is stale — dir still exists as fossil"
+    },
+    {
+      "path": "C:/Users/kirkb/Sparkypost/Felons Melon Copy from LiveGithub ... cloudflared .../",
+      "classification": "BROKEN_ORGANIZER_SHELL",
+      "evidence": "AA1 and AA3 empty; AA2 contains Kiro IDE installers (not FM code); Hermes S.O.T holds sessions only"
+    },
+    {
+      "path": "C:/Users/kirkb/OneDrive/FELONSMELON",
+      "classification": "DOCUMENT_LAKE (intentional, leave in place)",
+      "evidence": "00_START_HERE map, DOCS (architecture, schema png, checklists, SOURCE_OF_TRUTH_REGISTRY.json), RECENT_WORK (launch packet, outreach six-final, kit-landing.tsx, products.md, NOW.md), OUTREACH letters (html/pdf for college, parole, probation, fresh arrest), MARKETING/discord_webhook.env, DECKS zip"
+    },
+    {
+      "path": "C:/Users/kirkb/Sparkypost/New Marketing Material FM  CODEX SHOTGUN BUILD",
+      "classification": "MARKETING_ASSETS (active lane)",
+      "evidence": "CAMPAIGN_TEMPLATES.json, campaigns/, HERMES_MARKETING_WORKFLOW.md, discord_webhook.env"
+    },
+    {
+      "path": "C:/Users/kirkb/fm-launch/ROSTER_COMMERCIAL_USE_DENYLIST.md + roster-commercial-use-denylist.json",
+      "classification": "UNTRACKED_BY_DESIGN (memory: keep denylist untracked)"
+    }
+  ],
+  "junk_found_in_primary_repo": [
+    {
+      "file": "C:/Users/kirkb/fm-launch/git",
+      "size_bytes": 48,
+      "content": "MelonCodexfelonsmelonkirkbradford0gmail status",
+      "origin": "Paste accident 2026-10-07 13:17 — TRACKED in git (must be git rm'd, not just deleted)"
+    },
+    {
+      "file": "C:/Users/kirkb/fm-launch/MelonCodexfelonsmelonkirkbradford0gmail>git status",
+      "size_bytes": 16789,
+      "origin": "Paste accident 2026-10-07 — full terminal session dump, TRACKED in git"
+    }
+  ],
+  "gaps_found": [
+    {
+      "gap": ".env.example missing",
+      "status": "FIXED_ON_DISK_2026-10-31",
+      "detail": "Wrote .env.example from code grep of all 55 app-owned env var names + Vercel-injected refs. No values, no secrets."
+    },
+    {
+      "gap": "2 junk tracked files",
+      "status": "PENDING_COMMIT"
+    },
+    {
+      "gap": "10 untracked docs/ files (cost inventory, rollout, handoff, audit, integration report, security gates, shared contract)",
+      "status": "PENDING_REVIEW_THEN_COMMIT"
+    },
+    {
+      "gap": "NEXT_PUBLIC vars vs server-side split not fully audited",
+      "status": "OPEN"
+    }
+  ],
+  "flagged_for_human_review": [
+    "MARKETING/discord_webhook.env + New Marketing Material FM/CODEX SHOTGUN BUILD/discord_webhook.env — env files in OneDrive/cloud-sync trees; secrets in cloud-synced folders. Recommend move to 1Password/op vault; do not commit anywhere.",
+    "fm-spingo-member is 4 commits ahead of origin/main — needs Kirk's go before merge/push (push auto-deploys prod).",
+    "Kiro IDE installers sitting in Sparkypost FM organizer shell — delete or move-out (not FM material).",
+    "STRIPE_REQUIRE_PRICE_IDS flag semantics should be reviewed against Iron Dome tests before any prod push.",
+    "Vercel deployed env var names remain unverifiable from Hermes until Kirk runs vercel login (standing memory fact #123)."
+  ],
+  "disposition_policy": "No destructive moves executed. Stale trees left in place and logged (fossils carry Kirk's history). All consolidation happens in fm-launch via git; originals preserved until Kirk signs off."
+}

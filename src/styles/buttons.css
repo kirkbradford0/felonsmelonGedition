@@ -1,0 +1,301 @@
+/* ───────────────────────────────────────────────────────────────── */
+/* Felons Melon - Custom Button Styles & Animations                  */
+/* ───────────────────────────────────────────────────────────────── */
+
+/* ───────────────────────────────────────────────────────────────── */
+/* NEW USER TOUR BUTTON ANIMATIONS                                   */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes newUserGlow {
+  0%, 100% {
+    box-shadow: 0 0 32px rgba(0, 255, 65, 0.32),
+                0 0 64px rgba(0, 255, 65, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 48px rgba(0, 255, 65, 0.48),
+                0 0 96px rgba(0, 255, 65, 0.18);
+  }
+}
+
+@keyframes newUserBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.fm-new-user-glow {
+  animation: newUserGlow 3s ease-in-out infinite,
+             newUserBounce 2.5s ease-in-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* TOUR CLICK HERE BUTTON ANIMATIONS                                 */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes tourClickPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(0, 255, 65, 0.12),
+                inset 0 0 8px rgba(0, 255, 65, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(0, 255, 65, 0.24),
+                inset 0 0 16px rgba(0, 255, 65, 0.16);
+  }
+}
+
+@keyframes tourArrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+.fm-tour-click-animate {
+  animation: tourClickPulse 2s ease-in-out infinite,
+             tourArrowBounce 1.2s ease-in-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* RETURNING USER BUTTON - SUBTLE HIGHLIGHT                          */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes returningUserHover {
+  0%, 100% {
+    border-color: var(--fm-border);
+  }
+  50% {
+    border-color: rgba(0, 255, 65, 0.16);
+  }
+}
+
+.fm-returning-user-hover {
+  animation: returningUserHover 3s ease-in-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* SIGNAL BUTTON - ALERT ANIMATION                                   */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes signalAlert {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 122, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(255, 90, 122, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 122, 0);
+  }
+}
+
+.fm-signal-pulse {
+  animation: signalAlert 2s ease-out infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* BUTTON WITH ICON ANIMATIONS                                       */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes iconSlideRight {
+  from {
+    transform: translateX(-2px);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(2px);
+    opacity: 1;
+  }
+}
+
+@keyframes iconSlideLeft {
+  from {
+    transform: translateX(2px);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(-2px);
+    opacity: 1;
+  }
+}
+
+.fm-button-icon-left {
+  animation: iconSlideRight 0.3s ease-out;
+}
+
+.fm-button-icon-right {
+  animation: iconSlideLeft 0.3s ease-out;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* SUCCESS STATE ANIMATION                                           */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes successCheckmark {
+  0% {
+    transform: scale(0) rotate(-45deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.fm-button-success {
+  animation: successCheckmark 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* LOADING STATE ANIMATIONS                                          */
+/* ───────────────────────────────────────────────────────────────── */
+
+@keyframes spinnerRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fm-button-spinner {
+  animation: spinnerRotate 1s linear infinite;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* DISABLED STATE STYLES                                             */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* RESPONSIVE BUTTON ADJUSTMENTS                                     */
+/* ───────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .fm-button-responsive {
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .fm-button-group-responsive {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .fm-button-group-responsive > button {
+    width: 100%;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* FOCUS RING UTILITIES (Accessibility)                              */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--fm-bg), 0 0 0 5px rgba(0, 255, 65, 0.5);
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* BUTTON GROUPING UTILITIES                                         */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fm-button-group-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fm-button-group-vertical > * {
+  width: 100%;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* SPECIAL BUTTON EFFECTS                                            */
+/* ───────────────────────────────────────────────────────────────── */
+
+/* Glassmorphism button variant */
+.fm-button-glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.fm-button-glass:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Gradient button variant */
+.fm-button-gradient {
+  background: linear-gradient(135deg, var(--fm-melon) 0%, #00e63a 100%);
+  box-shadow: 0 8px 16px rgba(0, 255, 65, 0.24);
+}
+
+.fm-button-gradient:hover {
+  box-shadow: 0 12px 24px rgba(0, 255, 65, 0.32);
+  transform: translateY(-2px);
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* TOUCH TARGET ACCESSIBILITY                                        */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ───────────────────────────────────────────────────────────────── */
+/* BUTTON TOOLTIP / HINT STYLING                                    */
+/* ───────────────────────────────────────────────────────────────── */
+
+.fm-button-hint {
+  position: relative;
+}
+
+.fm-button-hint::before {
+  content: attr(data-hint);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.9);
+  color: var(--fm-melon);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 1;
+}
+
+.fm-button-hint:hover::before {
+  opacity: 1;
+}

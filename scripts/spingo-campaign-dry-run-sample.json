@@ -1,0 +1,25 @@
+{
+  "campaign": {
+    "campaignId": "spingo-launch-dry-run",
+    "version": 1,
+    "templateId": "campaign-initial",
+    "senderName": "The Felons Melon team",
+    "postalAddress": "Felons Melon — PO Box (fill in before any live send), Salt Lake City, UT",
+    "siteBaseUrl": "https://www.felonsmelon.com",
+    "approvedBy": "DRY-RUN PLACEHOLDER — not a real approval",
+    "approvedAt": "2026-10-20T12:00:00.000Z",
+    "batchSize": 12,
+    "dailyCap": 12
+  },
+  "recipients": [
+    { "recipientRef": "example-optin-1", "email": "person1@example.com", "consentBasis": "opt_in", "firstName": "Alex" },
+    { "recipientRef": "example-optin-2", "email": "person2@example.com", "consentBasis": "opt_in", "firstName": "Sam" },
+    { "recipientRef": "example-org-referral", "email": "person3@example.com", "consentBasis": "organization_referral", "firstName": "Jordan" },
+    { "recipientRef": "example-existing-contact", "email": "person4@example.com", "consentBasis": "existing_contact", "firstName": "Chris" },
+    { "recipientRef": "example-suppressed", "email": "person5@example.com", "consentBasis": "opt_in", "firstName": "Dana", "suppressed": true },
+    { "recipientRef": "example-scraped", "email": "person6@example.com", "consentBasis": "scraped", "firstName": "Unverified" },
+    { "recipientRef": "example-purchased", "email": "person7@example.com", "consentBasis": "purchased", "firstName": "Unverified" },
+    { "recipientRef": "example-optin-1", "email": "person1@example.com", "consentBasis": "opt_in", "firstName": "Alex" }
+  ],
+  "suppressions": []
+}

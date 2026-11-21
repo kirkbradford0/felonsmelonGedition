@@ -1,0 +1,46 @@
+{
+  "name": "melon",
+  "private": true,
+  "version": "0.0.0",
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "node --test src/lib/coaches/coach-router.test.js src/lib/coaches/floating-coach-landing.test.js src/lib/coaches/sparky-intent.test.js src/lib/coaches/sparky-signal.test.js src/lib/coaches/sparky-response-engine.test.js src/lib/coaches/sparky-aside-lines.test.js src/lib/coaches/sparky-aside-context.test.js src/lib/fm-outcome-events-core.test.js src/lib/fmScore.test.js src/lib/fm-trial.test.js src/lib/onboarding-reminders/schedule.test.js src/lib/onboarding-reminders/email.test.js src/lib/fm-proof-strength.test.js src/lib/fm-momentum-score.test.js src/lib/fmkb-subscription-server.test.js src/lib/fm-billing-config.test.js src/lib/fm-billing-server.test.js src/lib/fm-v2/intake-helpers.test.js src/lib/fm-v2/onboarding-sim.test.js src/lib/fm/claw/search.test.js src/lib/fm-honesty-score.test.js src/lib/fm-outreach.test.js src/lib/fm-outreach-queue.test.js src/lib/fm-letter-flow.test.js src/lib/fm-record-filter.test.js src/lib/fm-record-columns.test.js src/lib/fm-roles.test.js src/lib/fm-path.test.js src/lib/fm-publication.test.js src/lib/fm-payments.test.js src/lib/fm-fetch.test.js src/lib/fm-pipeline.test.js src/lib/mail/mail-schema.test.js src/lib/mail/batch-queue.test.js src/lib/member-workflows/schema.test.js src/lib/member-workflows/gate.test.js src/lib/member-workflows/route-protection.test.js src/lib/member-workflows/draft-transfer.test.js src/lib/member-workflows/memory-levels.test.js src/lib/marketing/email-templates.test.js src/lib/marketing/campaign-core.test.js src/lib/fm-interview-drafts.test.js src/lib/fm-short-interview.test.js src/lib/pricing/pricing-engine.test.js src/lib/lp/free-kits.test.js src/lib/supabase/employment-inference.test.js src/lib/modules/fm-work-lifeskills.test.js",
+    "sim:onboarding": "node scripts/run-onboarding-sim.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.101.1",
+    "@types/pdfkit": "^0.17.6",
+    "autoprefixer": "^10.4.27",
+    "framer-motion": "^12.38.0",
+    "mammoth": "^1.11.0",
+    "next": "^16.2.2",
+    "pdf-parse": "^1.1.1",
+    "pdfkit": "^0.18.0",
+    "postcss": "^8.5.8",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "stripe": "^22.0.0",
+    "tailwindcss": "^3.4.17"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@types/node": "^24.12.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "playwright": "^1.60.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.57.0"
+  }
+}
