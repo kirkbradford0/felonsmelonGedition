@@ -22,6 +22,15 @@ import {
   SPARKY_GOAL_ALIGNMENT_DIRECTIVE,
   evaluateSparkyGoalAlignment,
 } from "../../../lib/coaches/sparky-goal-alignment";
+import {
+  HONESTY_ATTESTATION_TEXT,
+  evaluateHonestyMetricRecalibration,
+} from "../../../lib/fm-honesty-score";
+import {
+  buildKinloaStagingManifest,
+  promoteKinloaStagingToPrimaryDrive,
+  verifyWhiteLabelLetterAgainstLegwork,
+} from "../../../lib/intake/kinloa-gdrive-bridge";
 import ThreeColumnMembraneDashboard from "../ThreeColumnMembraneDashboard";
 import TreatmentScheduleJuggler from "../TreatmentScheduleJuggler";
 
@@ -301,6 +310,70 @@ export default function FMDesktopDashboard({
   const [goalAlignmentPrompt, setGoalAlignmentPrompt] = useState(
     "I miss my wife. Help me write her a letter explaining how much I've changed.",
   );
+  const [honestyFormSigned, setHonestyFormSigned] = useState(true);
+  const [honestySignatureName, setHonestySignatureName] = useState(displayName || "Member Verified");
+  const [outboundLetterDraft, setOutboundLetterDraft] = useState(
+    "In February 2024 I entered a guilty plea to an amended misdemeanor, completed my supervision requirements, and have maintained 100% shift attendance.",
+  );
+
+  const legworkAndHonestyGate = useMemo(() => {
+    const manifest = buildKinloaStagingManifest({
+      manifestId: "ut-docket-legwork-24-cr-00814",
+      userAgent: "FelonsMelonPublicRecordBot/2.0 (+https://felonsmelon.com)",
+      rateLimitMs: 1200,
+      respectRobots: true,
+      commercialUseAllowedBySourceTos: true,
+      scrapedAtIso: "2026-11-21T12:00:00Z",
+      items: [
+        {
+          itemId: "rec-ut-24-cr-00814",
+          sourceId: "src-utah-courts-24-cr-00814",
+          sourceUrl: "https://www.utcourts.gov/en/court-records-publications.html",
+          jurisdiction: "UT",
+          docketOrCitationRef: "24-CR-00814",
+          extractedTitle: "State v. Subject",
+          extractedDispositionText: "Plea Guilty — Amended Reduced Disposition",
+          eventDateIso: "2024-02-19",
+          offenseClassText: "Class A Misdemeanor",
+          rawHtmlSnippet: "<div>Plea Guilty</div>",
+          containsHarvestedThirdPartyEmail: false,
+          recommendedFreeKitCode: "FK1",
+          placementTarget: "COLUMN_2_PUBLIC_SCAN_INDEX",
+        },
+      ],
+    });
+    const promoted = promoteKinloaStagingToPrimaryDrive(manifest, "2026-11-21T12:05:00Z");
+    const legworkCheck = verifyWhiteLabelLetterAgainstLegwork({
+      letter: {
+        msgId: "msg-dashboard-preview",
+        channel: "white_label_print_mail",
+        senderUserId: sessionCtx.userId || "dashboard-operator",
+        recipientName: "Hiring Manager / Court Review",
+        recipientRelationship: "employer",
+        subject: "Accountability & Work Readiness Disclosure",
+        bodyText: outboundLetterDraft,
+      },
+      verifiedPlacementBundle: promoted.placementBundle!,
+    });
+
+    const metricEvaluation = evaluateHonestyMetricRecalibration({
+      honestyScore: legworkCheck.allowWhiteLabelSend ? 88 : 35,
+      checkinConsistencyScore: 92,
+      atomStabilityScore: 86,
+      goalCompletionScore: 88,
+      legworkFabricationDetected: !legworkCheck.allowWhiteLabelSend,
+      legworkDiscrepancyNotes: legworkCheck.discrepanciesRootedOut,
+      attestation: {
+        userId: sessionCtx.userId || "dashboard-operator",
+        signed: honestyFormSigned,
+        signedName: honestySignatureName,
+        signedAtIso: "2026-11-21T12:00:00Z",
+        attestationText: HONESTY_ATTESTATION_TEXT,
+      },
+    });
+
+    return { legworkCheck, metricEvaluation };
+  }, [honestyFormSigned, honestySignatureName, outboundLetterDraft, sessionCtx.userId]);
 
   const liveGoalAlignment = useMemo(
     () =>
@@ -805,6 +878,200 @@ export default function FMDesktopDashboard({
                     {SPARKY_GOAL_ALIGNMENT_DIRECTIVE}
                   </pre>
                 </details>
+              </div>
+            </section>
+
+            {/* SIGNED HONESTY FORM + WHITE-LABEL MAIL LEGWORK GATE + ADAPTIVE METRIC RECALIBRATION */}
+            <section
+              aria-label="Honesty Attestation, White-Label Mail Legwork Fact-Check & Adaptive Metric Recalibration"
+              className="rounded-2xl border border-[#FFD046]/35 bg-[#0e130e] p-5 md:p-6"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1c281c] pb-4">
+                <div>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD046]">
+                    ⚖️ HONESTY FORM ATTESTATION · PINSFORCONS / WHITE-LABEL MAIL LEGWORK GATE
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">
+                    When someone tries to make things up, we don&apos;t send—and metrics shift to
+                    70% Honesty until truth is restored.
+                  </h2>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                  <span
+                    className={`rounded-md px-2.5 py-1 font-bold uppercase ${
+                      legworkAndHonestyGate.metricEvaluation.mode === "STANDARD_BALANCED_METRICS"
+                        ? "bg-[#00FF41]/15 text-[#00FF41]"
+                        : "bg-red-500/20 text-red-300"
+                    }`}
+                  >
+                    MODE: {legworkAndHonestyGate.metricEvaluation.mode}
+                  </span>
+                  <span className="rounded-md bg-[#111811] px-2.5 py-1 font-bold text-white">
+                    EFFECTIVE SCORE:{" "}
+                    <strong className="text-[#00FF41]">
+                      {legworkAndHonestyGate.metricEvaluation.effectiveCompositeScore}/100
+                    </strong>{" "}
+                    (Standard: {legworkAndHonestyGate.metricEvaluation.standardCompositeScore})
+                  </span>
+                </div>
+              </div>
+
+              {/* 1. "This Is An Honest Form" Signed Attestation */}
+              <div className="mt-4 rounded-xl border border-[#1e2a1e] bg-[#080c08] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#e8f0e8]">
+                    <input
+                      type="checkbox"
+                      checked={honestyFormSigned}
+                      onChange={(e) => setHonestyFormSigned(e.currentTarget.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[#00FF41]"
+                    />
+                    <span>
+                      <strong className="text-[#00FF41]">
+                        Signed Honesty Form (&ldquo;This Is An Honest Form&rdquo;):
+                      </strong>{" "}
+                      {HONESTY_ATTESTATION_TEXT}
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    aria-label="Electronic Honesty Attestation Signature"
+                    value={honestySignatureName}
+                    onChange={(e) => setHonestySignatureName(e.currentTarget.value)}
+                    placeholder="Type full name to sign..."
+                    className="rounded-lg border border-[#2a3a2a] bg-[#111811] px-3 py-1.5 font-mono text-xs text-[#00FF41]"
+                  />
+                </div>
+              </div>
+
+              {/* 2. White-Label Mail / Letter Draft vs. Kinloa GDrive Legwork Tester */}
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-[#1e2a1e] bg-[#080c08] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase text-[#00FF41]">
+                      Outbound White-Label Letter / PinsForCons Draft
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOutboundLetterDraft(
+                            "In February 2024 I entered a guilty plea to an amended misdemeanor, completed my supervision requirements, and have maintained 100% shift attendance.",
+                          )
+                        }
+                        className="rounded border border-[#00FF41]/40 bg-[#00FF41]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#00FF41]"
+                      >
+                        Load Honest Draft
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOutboundLetterDraft(
+                            "I am writing to confirm that all charges were dismissed and I was never convicted on my record.",
+                          )
+                        }
+                        className="rounded border border-red-400/40 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-red-300"
+                      >
+                        Simulate Fabricated Claim
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={3}
+                    aria-label="Outbound white-label letter draft"
+                    value={outboundLetterDraft}
+                    onChange={(e) => setOutboundLetterDraft(e.currentTarget.value)}
+                    className="mt-2.5 w-full rounded-lg border border-[#1e2a1e] bg-[#111811] p-2.5 text-xs text-white"
+                  />
+                  <div className="mt-2 flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-[#7a8a7a]">
+                      Verified Docket Legwork: Utah #24-CR-00814 (Plea Guilty — Amended)
+                    </span>
+                    <span
+                      className={
+                        legworkAndHonestyGate.legworkCheck.allowWhiteLabelSend &&
+                        legworkAndHonestyGate.metricEvaluation.attestationValid
+                          ? "font-bold text-[#00FF41]"
+                          : "font-bold text-red-400"
+                      }
+                    >
+                      {legworkAndHonestyGate.legworkCheck.allowWhiteLabelSend &&
+                      legworkAndHonestyGate.metricEvaluation.attestationValid
+                        ? "✓ CLEARED FOR WHITE-LABEL PRINT & MAIL"
+                        : "✕ DO NOT SEND — HELD BY LEGWORK / ATTESTATION GATE"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3. Live Metric Weight Recalibration Readout */}
+                <div className="rounded-xl border border-[#1e2a1e] bg-[#080c08] p-4 text-xs">
+                  <div className="flex items-center justify-between font-mono text-[10px]">
+                    <span className="font-bold uppercase text-[#FFD046]">
+                      ACTIVE FM SCORE METRIC WEIGHTS
+                    </span>
+                    <span className="text-[#9aab9a]">
+                      {legworkAndHonestyGate.metricEvaluation.outboundMailAndPacketsFrozen
+                        ? "Outbound Mail: FROZEN"
+                        : "Outbound Mail: UNLOCKED"}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-4 gap-2 text-center font-mono">
+                    <div className="rounded-lg border border-[#1e2a1e] bg-[#111811] p-2">
+                      <span className="block text-[10px] text-[#7a8a7a]">Honesty</span>
+                      <span className="text-sm font-bold text-[#00FF41]">
+                        {Math.round(
+                          legworkAndHonestyGate.metricEvaluation.activeWeights.honesty * 100,
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-[#1e2a1e] bg-[#111811] p-2">
+                      <span className="block text-[10px] text-[#7a8a7a]">Check-In</span>
+                      <span className="text-sm font-bold text-white">
+                        {Math.round(
+                          legworkAndHonestyGate.metricEvaluation.activeWeights.checkin * 100,
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-[#1e2a1e] bg-[#111811] p-2">
+                      <span className="block text-[10px] text-[#7a8a7a]">Atom</span>
+                      <span className="text-sm font-bold text-white">
+                        {Math.round(
+                          legworkAndHonestyGate.metricEvaluation.activeWeights.atom * 100,
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-[#1e2a1e] bg-[#111811] p-2">
+                      <span className="block text-[10px] text-[#7a8a7a]">Goals</span>
+                      <span className="text-sm font-bold text-white">
+                        {Math.round(
+                          legworkAndHonestyGate.metricEvaluation.activeWeights.goal * 100,
+                        )}
+                        %
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-[11px] leading-relaxed text-[#c8d4c8]">
+                    {legworkAndHonestyGate.metricEvaluation.restorationRequirement}
+                  </p>
+
+                  {legworkAndHonestyGate.metricEvaluation.prescribedFMWorkModules.length > 0 && (
+                    <div className="mt-2 rounded-lg border border-red-500/40 bg-red-950/25 p-2.5 text-[11px] text-red-200">
+                      <p className="font-mono text-[10px] font-bold uppercase text-red-300">
+                        Required To Restore Standard Metrics:
+                      </p>
+                      <ul className="mt-1 list-disc pl-4">
+                        {legworkAndHonestyGate.metricEvaluation.prescribedFMWorkModules.map((m) => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 

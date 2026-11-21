@@ -480,3 +480,140 @@ export function calculateHonestyScore(input: HonestyScoreInput): HonestyScoreRes
     privateOnly: true,
   };
 }
+
+/* ------------------------------------------------------------------ *
+ * SIGNED HONESTY ATTESTATION & ADAPTIVE METRIC RECALIBRATION ENGINE
+ *
+ * "I make people sign a 'this is an honest form' somewhere as another
+ *  option, but I want honesty—and if I get dishonesty I want to change
+ *  my metrics til we get honesty."
+ * ------------------------------------------------------------------ */
+
+export const HONESTY_ATTESTATION_TEXT =
+  "I attest that every statement in my Felon's Melon narrative, dossier, and outbound letters is truthful and does not fabricate court dispositions. I understand that Felon's Melon cross-checks claims against verified public docket legwork and will hold outbound mail and recalibrate my score metrics toward verified honesty until any discrepancy is resolved.";
+
+export const DISHONESTY_RECALIBRATED_WEIGHTS = {
+  honesty: 0.7,
+  checkin: 0.1,
+  atom: 0.1,
+  goal: 0.1,
+} as const;
+
+export interface HonestyAttestationRecord {
+  userId: string;
+  signed: boolean;
+  signedName: string | null;
+  signedAtIso: string | null;
+  attestationText: string;
+}
+
+export interface AdaptiveHonestyMetricEvaluation {
+  mode: "STANDARD_BALANCED_METRICS" | "HONESTY_RECOVERY_RECALIBRATION";
+  attestationValid: boolean;
+  dishonestyDetected: boolean;
+  triggers: string[];
+  activeWeights: {
+    honesty: number;
+    checkin: number;
+    atom: number;
+    goal: number;
+  };
+  standardCompositeScore: number;
+  recalibratedCompositeScore: number;
+  effectiveCompositeScore: number;
+  outboundMailAndPacketsFrozen: boolean;
+  prescribedFMWorkModules: string[];
+  restorationRequirement: string;
+}
+
+export function evaluateHonestyMetricRecalibration(input: {
+  honestyScore: number;
+  checkinConsistencyScore: number;
+  atomStabilityScore: number;
+  goalCompletionScore: number;
+  selfNarrativeDrift?: number;
+  legworkFabricationDetected?: boolean;
+  legworkDiscrepancyNotes?: string[];
+  attestation?: HonestyAttestationRecord | null;
+}): AdaptiveHonestyMetricEvaluation {
+  const triggers: string[] = [];
+
+  const attestationValid = Boolean(
+    input.attestation?.signed &&
+      input.attestation?.signedName &&
+      input.attestation.signedName.trim().length >= 2,
+  );
+
+  if (!attestationValid) {
+    triggers.push("MISSING_SIGNED_HONESTY_ATTESTATION");
+  }
+  if (input.legworkFabricationDetected) {
+    triggers.push("LEGWORK_DOCKET_FABRICATION_MISMATCH");
+    for (const note of input.legworkDiscrepancyNotes ?? []) {
+      triggers.push(note);
+    }
+  }
+  if (input.honestyScore < 60) {
+    triggers.push(`LOW_HONESTY_SCORE (${input.honestyScore}/100 < 60 threshold)`);
+  }
+  if ((input.selfNarrativeDrift ?? 0) >= 40) {
+    triggers.push(`HIGH_SELF_NARRATIVE_DRIFT (${input.selfNarrativeDrift}/100 >= 40)`);
+  }
+
+  const dishonestyDetected =
+    Boolean(input.legworkFabricationDetected) ||
+    input.honestyScore < 60 ||
+    (input.selfNarrativeDrift ?? 0) >= 40;
+
+  const shouldRecalibrate = dishonestyDetected || !attestationValid;
+
+  const activeWeights = shouldRecalibrate
+    ? { ...DISHONESTY_RECALIBRATED_WEIGHTS }
+    : { ...FM_SCORE_WEIGHTS };
+
+  const standardCompositeScore = clampScore(
+    input.honestyScore * FM_SCORE_WEIGHTS.honesty +
+      input.checkinConsistencyScore * FM_SCORE_WEIGHTS.checkin +
+      input.atomStabilityScore * FM_SCORE_WEIGHTS.atom +
+      input.goalCompletionScore * FM_SCORE_WEIGHTS.goal,
+  );
+
+  // When legwork catches an outright fabrication, effective honesty component is capped at 25 until corrected
+  const effectiveHonestyComponent = input.legworkFabricationDetected
+    ? Math.min(input.honestyScore, 25)
+    : input.honestyScore;
+
+  const recalibratedCompositeScore = clampScore(
+    effectiveHonestyComponent * DISHONESTY_RECALIBRATED_WEIGHTS.honesty +
+      input.checkinConsistencyScore * DISHONESTY_RECALIBRATED_WEIGHTS.checkin +
+      input.atomStabilityScore * DISHONESTY_RECALIBRATED_WEIGHTS.atom +
+      input.goalCompletionScore * DISHONESTY_RECALIBRATED_WEIGHTS.goal,
+  );
+
+  const effectiveCompositeScore = shouldRecalibrate
+    ? recalibratedCompositeScore
+    : standardCompositeScore;
+
+  return {
+    mode: shouldRecalibrate
+      ? "HONESTY_RECOVERY_RECALIBRATION"
+      : "STANDARD_BALANCED_METRICS",
+    attestationValid,
+    dishonestyDetected,
+    triggers,
+    activeWeights,
+    standardCompositeScore,
+    recalibratedCompositeScore,
+    effectiveCompositeScore,
+    outboundMailAndPacketsFrozen: shouldRecalibrate,
+    prescribedFMWorkModules: shouldRecalibrate
+      ? [
+          "fm-work-03-integrity (Module 03: Integrity — Keep Your Word & Match the Record)",
+          "fm-work-04-accountability (Module 04: Accountability — Own the Fact Without Excuses)",
+        ]
+      : [],
+    restorationRequirement: shouldRecalibrate
+      ? "Sign the Honesty Attestation, remove any fabricated disposition claims so your letter matches Column 3 verified docket legwork, and complete Integrity/Accountability verification to restore 25/25/25/25 metrics and unfreeze outbound mail."
+      : "Honesty verified and signed. Standard 25/25/25/25 balanced metrics active and outbound white-label mail unlocked.",
+  };
+}

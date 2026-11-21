@@ -31,6 +31,8 @@ const {
   calculatePresentationGap,
   resolveHonestyPatternMode,
   getHonestyEmploymentSignal,
+  HONESTY_ATTESTATION_TEXT,
+  evaluateHonestyMetricRecalibration,
 } = loadTypeScriptModule("./fm-honesty-score.ts");
 
 const alignedIntake = {
@@ -126,4 +128,51 @@ test("employment signal maps score bands", () => {
   assert.equal(getHonestyEmploymentSignal(80), "strong");
   assert.equal(getHonestyEmploymentSignal(60), "building");
   assert.equal(getHonestyEmploymentSignal(40), "caution");
+});
+
+test("evaluateHonestyMetricRecalibration shifts metric weights to 70% Honesty and freezes mail when dishonesty or missing attestation is detected, then restores 25/25/25/25 when honest", () => {
+  // 1. User has 95% streaks/goals but tries to fabricate a dismissal against legwork -> shifts to 70/10/10/10, drops effective score, freezes mail
+  const dishonestEval = evaluateHonestyMetricRecalibration({
+    honestyScore: 80,
+    checkinConsistencyScore: 95,
+    atomStabilityScore: 95,
+    goalCompletionScore: 95,
+    legworkFabricationDetected: true,
+    legworkDiscrepancyNotes: ["Claimed 'all charges were dismissed' against verified conviction"],
+    attestation: {
+      userId: "user-1",
+      signed: true,
+      signedName: "Member Test",
+      signedAtIso: "2026-11-21T12:00:00Z",
+      attestationText: HONESTY_ATTESTATION_TEXT,
+    },
+  });
+
+  assert.equal(dishonestEval.mode, "HONESTY_RECOVERY_RECALIBRATION");
+  assert.equal(dishonestEval.activeWeights.honesty, 0.7);
+  assert.equal(dishonestEval.activeWeights.checkin, 0.1);
+  assert.equal(dishonestEval.outboundMailAndPacketsFrozen, true);
+  assert.ok(dishonestEval.effectiveCompositeScore < 50);
+  assert.equal(dishonestEval.prescribedFMWorkModules.length, 2);
+
+  // 2. User corrects the letter to match legwork and signs the Honesty Attestation -> restores 25/25/25/25 and unfreezes mail
+  const restoredEval = evaluateHonestyMetricRecalibration({
+    honestyScore: 88,
+    checkinConsistencyScore: 90,
+    atomStabilityScore: 85,
+    goalCompletionScore: 85,
+    legworkFabricationDetected: false,
+    attestation: {
+      userId: "user-1",
+      signed: true,
+      signedName: "Member Test",
+      signedAtIso: "2026-11-21T12:10:00Z",
+      attestationText: HONESTY_ATTESTATION_TEXT,
+    },
+  });
+
+  assert.equal(restoredEval.mode, "STANDARD_BALANCED_METRICS");
+  assert.equal(restoredEval.activeWeights.honesty, 0.25);
+  assert.equal(restoredEval.outboundMailAndPacketsFrozen, false);
+  assert.equal(restoredEval.effectiveCompositeScore, restoredEval.standardCompositeScore);
 });
