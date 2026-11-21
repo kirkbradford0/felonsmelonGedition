@@ -26,6 +26,27 @@ const DAYS_OF_WEEK: ScheduleDayOfWeek[] = [
   "Sun",
 ];
 
+const FM_TIME_SLOTS = [
+  { value: "06:00", label: "6:00 AM" },
+  { value: "07:00", label: "7:00 AM" },
+  { value: "08:00", label: "8:00 AM" },
+  { value: "09:00", label: "9:00 AM" },
+  { value: "10:00", label: "10:00 AM" },
+  { value: "11:00", label: "11:00 AM" },
+  { value: "12:00", label: "12:00 PM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "14:00", label: "2:00 PM" },
+  { value: "15:00", label: "3:00 PM" },
+  { value: "15:30", label: "3:30 PM" },
+  { value: "16:00", label: "4:00 PM" },
+  { value: "16:30", label: "4:30 PM" },
+  { value: "17:00", label: "5:00 PM" },
+  { value: "18:00", label: "6:00 PM" },
+  { value: "19:00", label: "7:00 PM" },
+  { value: "20:00", label: "8:00 PM" },
+  { value: "21:00", label: "9:00 PM" },
+] as const;
+
 type TreatmentScheduleJugglerProps = {
   onModeOrAttendanceChange?: (patch: {
     userMode?: UserOperatingMode;
@@ -273,19 +294,31 @@ export default function TreatmentScheduleJuggler({
               <option value="work_shift">Work Shift Block</option>
             </select>
             <div className="flex items-center gap-2">
-              <input
-                type="time"
+              <select
+                aria-label="Start time block"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.currentTarget.value)}
-                className="w-full rounded-lg border border-[#1e2a1e] bg-[#111811] px-2 py-2 text-xs text-white"
-              />
+                className="w-full rounded-lg border border-[#1e2a1e] bg-[#111811] px-2 py-2 font-mono text-xs text-[#00FF41]"
+              >
+                {FM_TIME_SLOTS.map((slot) => (
+                  <option key={`start-${slot.value}`} value={slot.value}>
+                    {slot.label}
+                  </option>
+                ))}
+              </select>
               <span className="text-xs text-[#7a8a7a]">to</span>
-              <input
-                type="time"
+              <select
+                aria-label="End time block"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.currentTarget.value)}
-                className="w-full rounded-lg border border-[#1e2a1e] bg-[#111811] px-2 py-2 text-xs text-white"
-              />
+                className="w-full rounded-lg border border-[#1e2a1e] bg-[#111811] px-2 py-2 font-mono text-xs text-[#00FF41]"
+              >
+                {FM_TIME_SLOTS.map((slot) => (
+                  <option key={`end-${slot.value}`} value={slot.value}>
+                    {slot.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="flex items-center gap-1.5">
               {DAYS_OF_WEEK.slice(0, 5).map((day) => {

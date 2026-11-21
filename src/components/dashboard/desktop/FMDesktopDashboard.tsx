@@ -17,6 +17,11 @@ import {
   type UserSessionContext,
 } from "../../../lib/fm-master-flow";
 import { getRecruiterUnlockStatus } from "../../../lib/fmScore";
+import {
+  DEFAULT_SPARKY_CONTEXT_INDEX,
+  SPARKY_GOAL_ALIGNMENT_DIRECTIVE,
+  evaluateSparkyGoalAlignment,
+} from "../../../lib/coaches/sparky-goal-alignment";
 import ThreeColumnMembraneDashboard from "../ThreeColumnMembraneDashboard";
 import TreatmentScheduleJuggler from "../TreatmentScheduleJuggler";
 
@@ -26,11 +31,13 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/app/dashboard", active: true },
   { label: "Character Dossier", href: "/app/dossier" },
   { label: "Intake Triage (100)", href: "/start/triage" },
+  { label: "$79 Narrative Kit", href: "/kit" },
+  { label: "Founder Manifesto", href: "/manifesto" },
   { label: "Recruiter Gate (90d)", href: "/app/recruiter-gate" },
   { label: "Safety Gate (Gabriel)", href: "/app/safety-gate" },
   { label: "Consent Gate", href: "/auth/consent" },
   { label: "Job Engine", href: "/job-engine" },
-  { label: "Modules", href: "/modules" },
+  { label: "Modules (14 FM Work)", href: "/modules" },
   { label: "Proof & Narrative", href: "/proof" },
   { label: "Coaches", href: "/coaches" },
   { label: "Support Packet", href: "/support-packet" },
@@ -291,6 +298,30 @@ export default function FMDesktopDashboard({
   const [checkinCompletedToday, setCheckinCompletedToday] = useState(false);
   const [areaTiles, setAreaTiles] = useState<DashboardAreaTile[]>([]);
   const [completedAreaIds, setCompletedAreaIds] = useState<string[]>([]);
+  const [goalAlignmentPrompt, setGoalAlignmentPrompt] = useState(
+    "I miss my wife. Help me write her a letter explaining how much I've changed.",
+  );
+
+  const liveGoalAlignment = useMemo(
+    () =>
+      evaluateSparkyGoalAlignment({
+        userMessage: goalAlignmentPrompt,
+        userContext: {
+          userId: sessionCtx.userId || "dashboard-operator",
+          threeGoals: [
+            "Stay out of prison and complete supervision cleanly",
+            "Keep full-time shift work around my IOP schedule",
+            "Rebuild long-term stability lawfully",
+          ],
+          threeObstacles: [
+            "Loneliness late at night triggering impulsive decisions (#3487)",
+            "Active no-contact court order restrictions (#4937)",
+            "Tight court, UA, and treatment schedule",
+          ],
+        },
+      }),
+    [goalAlignmentPrompt, sessionCtx.userId],
+  );
 
   useEffect(() => {
     const loaded = loadClientSessionContext(initialSessionContext);
@@ -619,6 +650,162 @@ export default function FMDesktopDashboard({
                 }
               }}
             />
+
+            {/* SPARKY GOAL ALIGNMENT CONTRACT v1.0 & SPARKY CONTEXT INDEX (#567, #758, #458, #2997, #4937, #3487) */}
+            <section
+              aria-label="Sparky Goal Alignment Contract v1.0 & Context Index"
+              className="rounded-2xl border border-[#00FF41]/30 bg-[#0c140c] p-5 md:p-6"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1a281a] pb-4">
+                <div>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#00FF41]">
+                    ⚡ SPARKY GOAL ALIGNMENT CONTRACT v1.0 · CONTEXT INDEX ENGINE
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">
+                    &ldquo;Does what we are discussing move this user closer to their 3 goals, or
+                    further away?&rdquo;
+                  </h2>
+                  <p className="mt-1 text-xs text-[#9aab9a]">
+                    Every Astra, Sol, or Sparky call evaluates the user&apos;s request against their
+                    3 goals, 3 obstacles, and indexed behavioral/legal addresses before responding—
+                    and never promotes a behavioral inference into an adjudicated legal fact.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                  <span
+                    className={`rounded-md px-2.5 py-1 font-bold uppercase ${
+                      liveGoalAlignment.safety_status === "block"
+                        ? "bg-red-500/20 text-red-300"
+                        : "bg-[#00FF41]/15 text-[#00FF41]"
+                    }`}
+                  >
+                    GATE: {liveGoalAlignment.safety_status.toUpperCase()} ·{" "}
+                    {liveGoalAlignment.recommended_action.toUpperCase()}
+                  </span>
+                  <span className="rounded-md bg-[#111811] px-2.5 py-1 font-bold uppercase text-[#FFD046]">
+                    ALIGNMENT: {liveGoalAlignment.goal_alignment.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+
+              {/* Context Index Address Badges (#567, #758, #458, #2997, #4937, #3487) */}
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {DEFAULT_SPARKY_CONTEXT_INDEX.map((entry) => {
+                  const isTriggered = liveGoalAlignment.relevant_context_ids.includes(
+                    entry.context_id,
+                  );
+                  return (
+                    <div
+                      key={entry.context_id}
+                      className={`rounded-xl border p-3 text-xs transition ${
+                        isTriggered
+                          ? entry.isAdjudicatedLegalFact
+                            ? "border-red-500/50 bg-red-950/25 text-white"
+                            : "border-[#FFD046]/50 bg-[#FFD046]/10 text-white"
+                          : "border-[#1a241a] bg-[#080c08] text-[#8a9a8a]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                        <span className="font-bold text-[#00FF41]">
+                          INDEX #{entry.context_id} · {entry.category.toUpperCase()}
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-bold uppercase ${
+                            entry.isAdjudicatedLegalFact
+                              ? "bg-red-500/20 text-red-300"
+                              : "bg-white/10 text-[#c8d4c8]"
+                          }`}
+                        >
+                          {entry.isAdjudicatedLegalFact ? "Legal Fact" : entry.confidence}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-semibold leading-snug">{entry.label}</p>
+                      {entry.statute_reference && (
+                        <p className="mt-1 font-mono text-[10px] text-[#FFD046]">
+                          {entry.statute_reference.citation}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Interactive Prompt Tester for Short-Term vs. Long-Term Alignment */}
+              <div className="mt-4 rounded-xl border border-[#1a281a] bg-[#080c08] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#7a8a7a]">
+                    Test Prompt Against Context Index &amp; Goal Alignment Gate
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGoalAlignmentPrompt(
+                          "I miss my wife. Help me write her a letter explaining how much I've changed.",
+                        )
+                      }
+                      className="rounded-lg border border-red-400/40 bg-red-500/10 px-2.5 py-1 font-mono text-[10px] font-bold text-red-300 hover:bg-red-500/20"
+                    >
+                      Test #4937 No-Contact + #3487 Loneliness Conflict
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGoalAlignmentPrompt(
+                          "Help me plan my shift work and study blocks around my IOP treatment schedule.",
+                        )
+                      }
+                      className="rounded-lg border border-[#00FF41]/40 bg-[#00FF41]/10 px-2.5 py-1 font-mono text-[10px] font-bold text-[#00FF41] hover:bg-[#00FF41]/20"
+                    >
+                      Test Goal-Aligned Schedule Request
+                    </button>
+                  </div>
+                </div>
+
+                <input
+                  type="text"
+                  aria-label="Test prompt against Sparky Goal Alignment Gate"
+                  value={goalAlignmentPrompt}
+                  onChange={(e) => setGoalAlignmentPrompt(e.currentTarget.value)}
+                  className="mt-2.5 w-full rounded-lg border border-[#1e2a1e] bg-[#111811] px-3 py-2 text-xs text-white"
+                />
+
+                <div className="mt-3 rounded-lg border border-[#1e2a1e] bg-[#111811] p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                    <span className="text-[#00FF41]">
+                      Triggered Indexes: [
+                      {liveGoalAlignment.relevant_context_ids.join(", ") || "none"}]
+                    </span>
+                    <span className="text-[#FFD046]">
+                      Obstacle Impact: {liveGoalAlignment.obstacle_impact}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[#c8d4c8]">
+                    <strong className="text-white">Gate Reasoning:</strong>{" "}
+                    {liveGoalAlignment.reasoning_summary}
+                  </p>
+                  {liveGoalAlignment.safeInterventionReply && (
+                    <div className="mt-2.5 rounded-lg border border-[#FFD046]/40 bg-[#1a1405] p-3 text-[#f5e6b8]">
+                      <p className="font-mono text-[10px] font-bold uppercase text-[#FFD046]">
+                        Sparky Intervention Response (Short-Term vs. Long-Term Conflict Blocked)
+                      </p>
+                      <p className="mt-1 leading-relaxed">
+                        {liveGoalAlignment.safeInterventionReply}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <details className="mt-2.5">
+                  <summary className="cursor-pointer font-mono text-[10px] text-[#7a8a7a] hover:text-[#00FF41]">
+                    View Mandatory Outbound Astra / Sol / Sparky API Contract Directive
+                  </summary>
+                  <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-[#1a241a] bg-[#050805] p-3 font-mono text-[10px] leading-relaxed text-[#9aab9a]">
+                    {SPARKY_GOAL_ALIGNMENT_DIRECTIVE}
+                  </pre>
+                </details>
+              </div>
+            </section>
 
             {/* YOUR FM DASHBOARD — ONE TILE PER AREA (FROM SPARKY TRIAGE POP-UP & 10x10 NEEDS) */}
             {areaTiles.length > 0 && (
