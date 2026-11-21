@@ -32,6 +32,13 @@ import {
   createPath,
   validatePath,
 } from "../../lib/fm-path";
+import {
+  KINLOA_STAGING_ACCOUNT,
+  KINLOA_STAGING_FOLDER,
+  KIRK_PRIMARY_PLACEMENT_FOLDER,
+  buildKinloaStagingManifest,
+  promoteKinloaStagingToPrimaryDrive,
+} from "../../lib/intake/kinloa-gdrive-bridge";
 
 export type PrivacyDisposition = "shared" | "private" | "unsure_private";
 
@@ -961,6 +968,66 @@ export default function ThreeColumnMembraneDashboard() {
                 </button>
               </>
             )}
+
+            {/* TWO-HOP AIR-GAPPED GDRIVE SCRAPER & PLACEMENT BRIDGE (BS4 -> kinloaslate@gmail.com -> Primary GDrive) */}
+            {(() => {
+              const sampleKinloaManifest = buildKinloaStagingManifest({
+                manifestId: "ut-docket-2026-11-21",
+                userAgent: "FelonsMelonPublicRecordBot/2.0 (+https://felonsmelon.com)",
+                rateLimitMs: 1500,
+                respectRobots: true,
+                commercialUseAllowedBySourceTos: true,
+                scrapedAtIso: "2026-11-21T12:00:00Z",
+                items: [
+                  {
+                    itemId: "bs4-ut-cit-1042",
+                    sourceId: "src-utah-public-calendar",
+                    sourceUrl: "https://www.utcourts.gov/en/court-records-publications.html",
+                    jurisdiction: "UT",
+                    docketOrCitationRef: "UT-26-CT-1042",
+                    extractedTitle: "Utah County Public Citation Calendar",
+                    extractedDispositionText: "Dismissed Without Prejudice",
+                    eventDateIso: "2018-05-14",
+                    offenseClassText: "Class B Misdemeanor Citation",
+                    rawHtmlSnippet: "<tr data-docket-ref='UT-26-CT-1042'>Dismissed</tr>",
+                    containsHarvestedThirdPartyEmail: false,
+                    recommendedFreeKitCode: "FK2",
+                    placementTarget: "STEP_1_FREE_KIT_OUTREACH_QUEUE",
+                  },
+                ],
+              });
+              const hop2 = promoteKinloaStagingToPrimaryDrive(
+                sampleKinloaManifest,
+                "2026-11-21T12:05:00Z",
+              );
+
+              return (
+                <div className="mt-3 rounded-xl border border-[#FFD046]/30 bg-[#0a0f0a] p-3 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                    <span className="font-bold uppercase text-[#FFD046]">
+                      2-HOP BS4 GDRIVE BRIDGE
+                    </span>
+                    <span className="text-[#00FF41]">
+                      {hop2.ok ? "✓ HOP 2 PROMOTED" : "QUARANTINED"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[#c8d4c8]">
+                    <strong>Hop 1 (BS4):</strong>{" "}
+                    <code className="text-[#FFD046]">{KINLOA_STAGING_ACCOUNT}</code> (
+                    <code>{KINLOA_STAGING_FOLDER}</code>)
+                  </p>
+                  <p className="mt-0.5 text-[#c8d4c8]">
+                    <strong>Hop 2 (Placement):</strong>{" "}
+                    <code className="text-[#00FF41]">{KIRK_PRIMARY_PLACEMENT_FOLDER}</code>
+                  </p>
+                  <p className="mt-1 font-mono text-[10px] text-[#7a8a7a]">
+                    SHA-256: {sampleKinloaManifest.payloadSha256.slice(0, 16)}… · Rate:{" "}
+                    {sampleKinloaManifest.rateLimitMs}ms · Kit:{" "}
+                    {hop2.placementBundle?.approvedItems[0]?.recommendedFreeKitCode ?? "FK2"}
+                  </p>
+                </div>
+              );
+            })()}
           </div>
         </article>
 

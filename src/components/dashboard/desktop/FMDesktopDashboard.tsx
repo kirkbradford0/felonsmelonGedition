@@ -623,8 +623,9 @@ export default function FMDesktopDashboard({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[11px] text-[#6b7a6b]">
-                    Batch Queue Worker: <code className="text-[#FFD046]">[COMPONENT_PENDING]</code>
+                  <span className="text-[11px] text-[#9aab9a]">
+                    Batch Queue &amp; Kinloa GDrive Bridge:{" "}
+                    <code className="text-[#00FF41]">READY (2-Hop Air-Gapped · 10/day Pilot Cap)</code>
                   </span>
                   <Link
                     href="/app/recruiter-gate"
