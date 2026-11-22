@@ -9,7 +9,7 @@ import { getAppUrl } from "../../../../lib/fmkb-subscription-server";
 export const runtime = "nodejs";
 
 const STRIPE_API_VERSION = "2026-03-25.dahlia";
-export const NARRATIVE_KIT_DIRECT_PRICE_CENTS = 7900;
+const NARRATIVE_KIT_DIRECT_PRICE_CENTS = 7900;
 
 export async function POST(request: Request) {
   try {
