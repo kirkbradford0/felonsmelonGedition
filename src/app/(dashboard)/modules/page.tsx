@@ -3,6 +3,7 @@ import FMProductShell from "../../../components/fm/FMProductShell";
 import { FMMetaPill, FMPanel, FMPanelHeader } from "../../../components/fm/FMProductPrimitives";
 import EntranceFlowGate from "../../../components/modules/core/EntranceFlowGate";
 import FMWorkLifeSkillsDeck from "../../../components/modules/fm-work/FMWorkLifeSkillsDeck";
+import AntigravityFunDeck from "../../../components/dashboard/AntigravityFunDeck";
 import ModuleCatalog from "../../../components/modules/registry/ModuleCatalog";
 import { MODULE_REGISTRY } from "../../../lib/modules/ModuleRegistry";
 
@@ -58,6 +59,8 @@ export default function ModulesPage() {
               ))}
             </div>
           </FMPanel>
+
+          <AntigravityFunDeck />
 
           <FMWorkLifeSkillsDeck />
 

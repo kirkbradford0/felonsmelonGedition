@@ -33,6 +33,7 @@ import {
 } from "../../../lib/intake/kinloa-gdrive-bridge";
 import ThreeColumnMembraneDashboard from "../ThreeColumnMembraneDashboard";
 import TreatmentScheduleJuggler from "../TreatmentScheduleJuggler";
+import AntigravityFunDeck from "../AntigravityFunDeck";
 
 type NavItem = { label: string; href: string; active?: boolean };
 
@@ -1170,6 +1171,9 @@ export default function FMDesktopDashboard({
 
             {/* Three-Column Membrane Dashboard & Pricing Engine */}
             <ThreeColumnMembraneDashboard />
+
+            {/* Antigravity 3-Tab Command Deck: 9-Inning Green Monster CBT, PinsForCons Mail X-Ray & Utah March Funding Sim */}
+            <AntigravityFunDeck />
 
             {/* Row 1 */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8">
