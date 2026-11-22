@@ -1,0 +1,319 @@
+{
+  "gate_before_first_sale": {
+    "ok": false,
+    "reason": "No attributed sale yet. Earn the first one before branching."
+  },
+  "child_bot": {
+    "bot_id": "bot_landlord_pin",
+    "pin_id": "pin_8902",
+    "board_id": "board_hard_convos",
+    "utm_source": "pinterest",
+    "utm_medium": "organic",
+    "utm_campaign": "hard_letters_worksheet",
+    "parent_bot_id": "bot_runway_pin",
+    "tree_depth": 2,
+    "first_sale_unlocked": false
+  },
+  "burn_rate": {
+    "run_id": "e3c5adac-df8b-4ea6-8ecf-2e4c897bc586",
+    "session_id": "sess_001",
+    "user_id": "user_marcus",
+    "module": "burn_rate",
+    "input": {
+      "weekly_must_pays": [
+        {
+          "label": "rent",
+          "amount": 210
+        },
+        {
+          "label": "phone+bus",
+          "amount": 45
+        },
+        {
+          "label": "food",
+          "amount": 70
+        },
+        {
+          "label": "court fine installment",
+          "amount": 35
+        }
+      ],
+      "cash_on_hand": 480,
+      "scenarios": [
+        {
+          "key": "A",
+          "label": "Ask landlord to split rent in two",
+          "weekly_change": 0
+        },
+        {
+          "key": "B",
+          "label": "Drop phone plan to prepaid",
+          "weekly_change": -20
+        },
+        {
+          "key": "C",
+          "label": "Pause fine installment (with court OK)",
+          "weekly_change": -35
+        },
+        {
+          "key": "D",
+          "label": "Pick up 1 extra shift (as negative cost)",
+          "weekly_change": -60
+        }
+      ],
+      "today": "2026-11-22"
+    },
+    "output": {
+      "weekly_total": 360,
+      "daily_burn": 51.43,
+      "runway_days": 9.3,
+      "runway_until": "2026-12-01",
+      "days_to_tuesday": 2,
+      "status": "yellow",
+      "scenarios": [
+        {
+          "key": "A",
+          "label": "Ask landlord to split rent in two",
+          "new_br": 51.43,
+          "new_runway_days": 9.3,
+          "days_gained": 0
+        },
+        {
+          "key": "B",
+          "label": "Drop phone plan to prepaid",
+          "new_br": 48.57,
+          "new_runway_days": 9.9,
+          "days_gained": 0.6
+        },
+        {
+          "key": "C",
+          "label": "Pause fine installment (with court OK)",
+          "new_br": 46.43,
+          "new_runway_days": 10.3,
+          "days_gained": 1
+        },
+        {
+          "key": "D",
+          "label": "Pick up 1 extra shift (as negative cost)",
+          "new_br": 42.86,
+          "new_runway_days": 11.2,
+          "days_gained": 1.9
+        }
+      ],
+      "action_48h": "9.3 days of cash. Next 48 hours: Do \"Pick up 1 extra shift (as negative cost)\": burn drops to $42.86/day, +1.9 days. Then write the ask (use the Translator).",
+      "hooks": {
+        "linked_modules": [
+          "hard_letters",
+          "comm_translator"
+        ],
+        "next_recommended_tool": "comm_translator"
+      }
+    },
+    "context_refs": [],
+    "linked_modules": [],
+    "next_recommended_tool": "comm_translator",
+    "attribution": {
+      "bot_id": "bot_runway_pin",
+      "pin_id": "pin_8841",
+      "board_id": "board_reentry_money",
+      "utm_source": "pinterest",
+      "utm_medium": "organic",
+      "utm_campaign": "burn_rate_worksheet",
+      "parent_bot_id": null,
+      "tree_depth": 1,
+      "first_sale_unlocked": true
+    },
+    "created_at": "2026-11-22T11:44:12.090Z"
+  },
+  "hard_letters": {
+    "run_id": "b5a445c6-52d6-4343-ba88-007c874b74fb",
+    "session_id": "sess_001",
+    "user_id": "user_marcus",
+    "module": "hard_letters",
+    "input": {
+      "counterpart": "Landlord (Ms. Alvarez)",
+      "power": "they_hold_power",
+      "my_responsibility": [
+        "I paid rent late twice last quarter"
+      ],
+      "their_responsibility": [
+        "She has the right to be paid on the 1st"
+      ],
+      "my_fears": [
+        "Getting a 3-day notice"
+      ],
+      "their_fears": [
+        "Chasing money and losing a tenant slot"
+      ],
+      "hard_boundary": "skip the court fine to cover rent",
+      "open_door": "a split payment on the 1st and 15th",
+      "money_involved": true
+    },
+    "output": {
+      "map": {
+        "my_responsibility": [
+          "I paid rent late twice last quarter"
+        ],
+        "their_responsibility": [
+          "She has the right to be paid on the 1st"
+        ],
+        "my_fears": [
+          "Getting a 3-day notice"
+        ],
+        "their_fears": [
+          "Chasing money and losing a tenant slot"
+        ],
+        "hard_boundary": "skip the court fine to cover rent",
+        "open_door": "a split payment on the 1st and 15th"
+      },
+      "opening_line": "I own my part: I paid rent late twice last quarter. I'm open to a split payment on the 1st and 15th, but I won't skip the court fine to cover rent.",
+      "money_reality": {
+        "daily_burn": 51.43,
+        "runway_days": 9.3,
+        "runway_until": "2026-12-01"
+      },
+      "warnings": [],
+      "hooks": {
+        "linked_modules": [
+          "comm_translator",
+          "burn_rate"
+        ],
+        "next_recommended_tool": "comm_translator"
+      }
+    },
+    "context_refs": [
+      "e3c5adac-df8b-4ea6-8ecf-2e4c897bc586"
+    ],
+    "linked_modules": [
+      "burn_rate"
+    ],
+    "next_recommended_tool": "comm_translator",
+    "attribution": {
+      "bot_id": "bot_landlord_pin",
+      "pin_id": "pin_8902",
+      "board_id": "board_hard_convos",
+      "utm_source": "pinterest",
+      "utm_medium": "organic",
+      "utm_campaign": "hard_letters_worksheet",
+      "parent_bot_id": "bot_runway_pin",
+      "tree_depth": 2,
+      "first_sale_unlocked": false
+    },
+    "created_at": "2026-11-22T11:44:12.090Z"
+  },
+  "comm_translator": {
+    "run_id": "b7868d73-03f4-49dd-84be-718958c36746",
+    "session_id": "sess_001",
+    "user_id": "user_marcus",
+    "module": "comm_translator",
+    "input": {
+      "raw_draft": "I'm always getting hit with stuff, this is ridiculous. Rent is $210 a week. I can pay half on the 1st and half on the 15th. Can you do that for December?",
+      "audience": "landlord",
+      "audience_name": "Ms. Alvarez",
+      "power": "they_hold_power",
+      "desired_outcome": "Landlord agrees to split December rent into two payments",
+      "share_runway": false
+    },
+    "output": {
+      "message": "Hi Ms. Alvarez,\n\nI own my part: I paid rent late twice last quarter. I'm open to a split payment on the 1st and 15th, but I won't skip the court fine to cover rent.\n\nRent is $210 a week.\n\nI can pay half on the 1st and half on the 15th.\n\nCan you do that for December?\n\nOne thing I won't do: skip the court fine to cover rent.\n\nThank you.",
+      "extracted": {
+        "facts": [
+          "Rent is $210 a week.",
+          "I can pay half on the 1st and half on the 15th."
+        ],
+        "ask": "Can you do that for December?",
+        "dropped": [
+          "I'm always getting hit with stuff, this is ridiculous."
+        ]
+      },
+      "flags": {
+        "high_stakes": true,
+        "suggest_hard_letters": false,
+        "suggest_burn_rate": false
+      },
+      "prompt_used": "Rewrite the draft into a message the sender can send as-is. Direct, grounded, no preaching, no jargon.\nAudience: landlord (power: they_hold_power). ONE outcome: Landlord agrees to split December rent into two payments.\nKeep: concrete facts (amounts, dates) and exactly one ask. Cut: blame, venting, repeated points.\nUse this opening: I own my part: I paid rent late twice last quarter. I'm open to a split payment on the 1st and 15th, but I won't skip the court fine to cover rent.\nDraft:\nI'm always getting hit with stuff, this is ridiculous. Rent is $210 a week. I can pay half on the 1st and half on the 15th. Can you do that for December?",
+      "hooks": {
+        "linked_modules": [
+          "hard_letters",
+          "burn_rate"
+        ],
+        "next_recommended_tool": null
+      }
+    },
+    "context_refs": [
+      "b5a445c6-52d6-4343-ba88-007c874b74fb"
+    ],
+    "linked_modules": [
+      "hard_letters"
+    ],
+    "next_recommended_tool": null,
+    "attribution": {
+      "bot_id": "bot_landlord_pin",
+      "pin_id": "pin_8902",
+      "board_id": "board_hard_convos",
+      "utm_source": "pinterest",
+      "utm_medium": "organic",
+      "utm_campaign": "hard_letters_worksheet",
+      "parent_bot_id": "bot_runway_pin",
+      "tree_depth": 2,
+      "first_sale_unlocked": false
+    },
+    "created_at": "2026-11-22T11:44:12.096Z"
+  },
+  "session": {
+    "session_id": "sess_001",
+    "user_id": "user_marcus",
+    "facts": {
+      "cash_on_hand": 480,
+      "daily_burn": 51.43,
+      "runway_days": 9.3,
+      "runway_until": "2026-12-01",
+      "money_involved": true,
+      "counterpart": "Landlord (Ms. Alvarez)",
+      "power": "they_hold_power",
+      "my_responsibility": [
+        "I paid rent late twice last quarter"
+      ],
+      "hard_boundary": "skip the court fine to cover rent",
+      "open_door": "a split payment on the 1st and 15th",
+      "opening_line": "I own my part: I paid rent late twice last quarter. I'm open to a split payment on the 1st and 15th, but I won't skip the court fine to cover rent.",
+      "desired_outcome": "Landlord agrees to split December rent into two payments"
+    },
+    "run_ids": [
+      "e3c5adac-df8b-4ea6-8ecf-2e4c897bc586",
+      "b5a445c6-52d6-4343-ba88-007c874b74fb",
+      "b7868d73-03f4-49dd-84be-718958c36746"
+    ],
+    "link_ids": [
+      "76510829-a66f-48ed-ba77-8d1fceec94f1",
+      "b70c9753-891c-41f5-8565-e206e0431ad3"
+    ],
+    "created_at": "2026-11-22T11:44:12.089Z"
+  },
+  "links": [
+    {
+      "link_id": "76510829-a66f-48ed-ba77-8d1fceec94f1",
+      "session_id": "sess_001",
+      "from_run_id": "e3c5adac-df8b-4ea6-8ecf-2e4c897bc586",
+      "to_run_id": "b5a445c6-52d6-4343-ba88-007c874b74fb",
+      "kind": "informs",
+      "fields": [
+        "daily_burn",
+        "runway_days",
+        "runway_until"
+      ]
+    },
+    {
+      "link_id": "b70c9753-891c-41f5-8565-e206e0431ad3",
+      "session_id": "sess_001",
+      "from_run_id": "b5a445c6-52d6-4343-ba88-007c874b74fb",
+      "to_run_id": "b7868d73-03f4-49dd-84be-718958c36746",
+      "kind": "feeds",
+      "fields": [
+        "opening_line",
+        "hard_boundary",
+        "open_door"
+      ]
+    }
+  ]
+}
