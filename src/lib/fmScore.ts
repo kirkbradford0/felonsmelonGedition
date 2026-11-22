@@ -33,10 +33,18 @@ export type GoalCompletionInput = {
   total_count: number;
 };
 
+export type FMScoreChallengeStatus =
+  | "ACTIVE_UNCONTESTED"
+  | "UNDER_HUMAN_REVIEW"
+  | "CORRECTED"
+  | "EXPORTED";
+
 export type FMScoreSession = {
   session_date: string;
   atom_scores: Partial<Record<LifeAtom, AtomScoreInput>> | Record<string, AtomScoreInput>;
   corrupted_state?: boolean | null;
+  challenged_by_member?: boolean | null;
+  challenge_status?: FMScoreChallengeStatus | null;
   created_at?: string | null;
   goal_completion?: GoalCompletionInput | null;
   note?: string | null;
@@ -45,6 +53,7 @@ export type FMScoreSession = {
 
 export type FMScoreInput = {
   sessions: FMScoreSession[];
+  challenge_status?: FMScoreChallengeStatus;
   completed_goals?: number;
   intake_responses?: Record<string, string | string[]>;
   previous_clean_score?: number;
@@ -66,6 +75,7 @@ export type FMScoreBreakdown = {
 export type FMScoreResult = {
   atom_scores: AtomScoreMap;
   breakdown: FMScoreBreakdown;
+  challenge_status?: FMScoreChallengeStatus;
   clean_session_count_30_days: number;
   corrupted_state_detected: boolean;
   held_at_last_clean_value: boolean;
@@ -86,6 +96,7 @@ export interface RecruiterUnlockResult {
   currentScore: number;
   requiredScore: number;
   missingCriteria: string[];
+  challengeUnderHumanReview?: boolean;
 }
 
 export const LIFE_ATOMS: LifeAtom[] = [
@@ -233,9 +244,16 @@ export function isCorruptedSession(session: FMScoreSession) {
   return session.corrupted_state === true;
 }
 
+export function isChallengedUnderReviewSession(session: FMScoreSession) {
+  return (
+    session.challenged_by_member === true ||
+    session.challenge_status === "UNDER_HUMAN_REVIEW"
+  );
+}
+
 export function getCleanSessions(sessions: FMScoreSession[]) {
   return [...sessions]
-    .filter((session) => !isCorruptedSession(session))
+    .filter((session) => !isCorruptedSession(session) && !isChallengedUnderReviewSession(session))
     .sort((a, b) => a.session_date.localeCompare(b.session_date));
 }
 
@@ -414,6 +432,28 @@ function calculateWeightedScore(input: FMScoreInput): FMScoreResult {
 
 export function calculateFMScore(input: FMScoreInput): FMScoreResult {
   const latestSession = getLastSession(input.sessions);
+  const hasChallengedSession =
+    input.challenge_status === "UNDER_HUMAN_REVIEW" ||
+    input.sessions.some(isChallengedUnderReviewSession);
+
+  if (hasChallengedSession) {
+    const unchallengedSessions = input.sessions.filter(
+      (session) => !isChallengedUnderReviewSession(session),
+    );
+    const unchallengedInput: FMScoreInput = {
+      ...input,
+      sessions: unchallengedSessions,
+    };
+    const baseWeighted = calculateWeightedScore(unchallengedInput);
+    const heldScore = input.previous_clean_score ?? baseWeighted.score;
+
+    return {
+      ...baseWeighted,
+      challenge_status: "UNDER_HUMAN_REVIEW",
+      held_at_last_clean_value: true,
+      score: clampScore(heldScore),
+    };
+  }
 
   if (latestSession && isCorruptedSession(latestSession)) {
     const priorCleanInput: FMScoreInput = {
@@ -425,13 +465,17 @@ export function calculateFMScore(input: FMScoreInput): FMScoreResult {
 
     return {
       ...calculateWeightedScore(priorCleanInput),
+      challenge_status: input.challenge_status ?? "ACTIVE_UNCONTESTED",
       corrupted_state_detected: true,
       held_at_last_clean_value: true,
       score: clampScore(fallbackScore),
     };
   }
 
-  return calculateWeightedScore(input);
+  return {
+    ...calculateWeightedScore(input),
+    challenge_status: input.challenge_status ?? "ACTIVE_UNCONTESTED",
+  };
 }
 
 export function calculateThirtyDaySparkline(input: FMScoreInput) {
@@ -580,24 +624,30 @@ export function getProofReadyStatus(
 export function getRecruiterUnlockStatus(
   cleanStreak: number,
   fmScore: number,
+  options?: { challengeUnderHumanReview?: boolean; uncontestedScoreBaseline?: number },
 ): RecruiterUnlockResult {
   const REQUIRED_STREAK = 90;
   const REQUIRED_SCORE = 70;
+  const challengeUnderHumanReview = options?.challengeUnderHumanReview === true;
+  const effectiveScore = challengeUnderHumanReview
+    ? Math.max(fmScore, options?.uncontestedScoreBaseline ?? REQUIRED_SCORE)
+    : fmScore;
 
   const missing: string[] = [];
   if (cleanStreak < REQUIRED_STREAK) {
     missing.push(`${REQUIRED_STREAK - cleanStreak} more clean check-in days needed`);
   }
-  if (fmScore < REQUIRED_SCORE) {
-    missing.push(`FM Score must reach ${REQUIRED_SCORE} (Current: ${fmScore})`);
+  if (effectiveScore < REQUIRED_SCORE) {
+    missing.push(`FM Score must reach ${REQUIRED_SCORE} (Current: ${effectiveScore})`);
   }
 
   return {
     unlocked: missing.length === 0,
     currentStreak: cleanStreak,
     requiredStreak: REQUIRED_STREAK,
-    currentScore: fmScore,
+    currentScore: effectiveScore,
     requiredScore: REQUIRED_SCORE,
     missingCriteria: missing,
+    challengeUnderHumanReview,
   };
 }

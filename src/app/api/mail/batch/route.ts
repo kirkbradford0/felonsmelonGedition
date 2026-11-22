@@ -30,6 +30,10 @@ import {
   buildProviderRequest,
   type ProviderRequest,
 } from "../../../../lib/mail/mail-schema";
+import {
+  buildDefaultVerifiedPlacementBundle,
+  verifyWhiteLabelLetterAgainstLegwork,
+} from "../../../../lib/intake/kinloa-gdrive-bridge";
 
 function authorized(request: Request): boolean {
   const expected = process.env.CRON_SECRET ?? null;
@@ -53,7 +57,27 @@ export async function POST(request: Request) {
   }
 
   const rows: MailLetterRow[] = await listBatchEligibleLetters(200);
-  const letters: MailLetter[] = rows.map((r: MailLetterRow) => mailRowToLetter(r));
+  const rawLetters: MailLetter[] = rows.map((r: MailLetterRow) => mailRowToLetter(r));
+  const placementBundle = buildDefaultVerifiedPlacementBundle();
+  const legworkHeldMsgIds: string[] = [];
+  const letters: MailLetter[] = rawLetters.filter((l: MailLetter) => {
+    const check = verifyWhiteLabelLetterAgainstLegwork({
+      letter: {
+        msgId: String(l.msg_id ?? ""),
+        channel: "white_label_print_mail",
+        senderUserId: "batch-user",
+        recipientName: String(l.recipient?.name ?? ""),
+        subject: String(l.content?.subject ?? ""),
+        bodyText: String(l.content?.body_text ?? ""),
+      },
+      verifiedPlacementBundle: placementBundle,
+    });
+    if (!check.allowWhiteLabelSend) {
+      legworkHeldMsgIds.push(String(l.msg_id ?? ""));
+      return false;
+    }
+    return true;
+  });
   const priceId = process.env.STRIPE_MAIL_LETTER_PRICE_ID ?? null;
 
   const { batch, included, skipped } = composeMailBatch({

@@ -134,6 +134,84 @@ test("compliance audit catches planted violations", () => {
 test("template ids split cleanly into marketing and transactional", () => {
   assert.ok(templates.MARKETING_TEMPLATE_IDS.includes("campaign-initial"));
   assert.ok(templates.MARKETING_TEMPLATE_IDS.includes("follow-up-day-4"));
+  assert.ok(templates.MARKETING_TEMPLATE_IDS.includes("post-release-sparky-welcome"));
+  assert.ok(templates.MARKETING_TEMPLATE_IDS.includes("post-release-tour-lift"));
+  assert.ok(templates.MARKETING_TEMPLATE_IDS.includes("post-release-referral-3in3"));
   assert.equal(templates.MARKETING_TEMPLATE_IDS.includes("account-confirmation"), false);
   assert.ok(templates.TRANSACTIONAL_TEMPLATE_IDS.includes("account-confirmation"));
+});
+
+test("post-release 3-email sequence carries Start with Sparky, Nikola guardrail, 3-Column TOUR, and 3-friends-in-3-days referral loop", () => {
+  const campaignCore = require("./campaign-core.ts");
+  assert.deepEqual(campaignCore.POST_RELEASE_3_EMAIL_SEQUENCE, [
+    "post-release-sparky-welcome",
+    "post-release-tour-lift",
+    "post-release-referral-3in3",
+  ]);
+
+  const email1 = templates.renderTemplate("post-release-sparky-welcome", FULL_FIELDS);
+  assert.equal(
+    email1.subject,
+    "Start with Sparky — your Fresh Start plan, built around you",
+  );
+  assert.match(email1.text, /Start with Sparky/i);
+  assert.match(email1.text, /Nikola is built right into your workspace/i);
+
+  const email2 = templates.renderTemplate("post-release-tour-lift", FULL_FIELDS);
+  assert.equal(
+    email2.subject,
+    "Why standard reentry systems miss the mark (See the TOUR)",
+  );
+  assert.match(email2.text, /Column 1 \(My Story\)/);
+  assert.match(email2.text, /Column 2 \(What's Out There\)/);
+  assert.match(email2.text, /Column 3 \(Formal Review\): Defaults to NOT REQUESTED/);
+  assert.match(email2.text, /Pinterest/i);
+  assert.match(email2.text, /Instagram/i);
+  assert.match(email2.text, /TikTok/i);
+
+  const email3 = templates.renderTemplate("post-release-referral-3in3", FULL_FIELDS);
+  assert.equal(
+    email3.subject,
+    "Know 3 people who could use a Fresh Start? Get an extra month free",
+  );
+  assert.match(email3.text, /Sign up 3 friends in 3 days/i);
+  assert.match(email3.text, /never shared with anyone you refer/i);
+
+  const evalEarned = campaignCore.evaluateThreeFriendsInThreeDaysReferral({
+    referrerUserId: "user-kirk-001",
+    referralCode: "FRESH-3IN3",
+    windowStartsAtIso: "2026-11-22T00:00:00.000Z",
+    redemptions: [
+      {
+        referredUserId: "friend-1",
+        redeemedAtIso: "2026-11-22T12:00:00.000Z",
+        attributionSource: "email",
+      },
+      {
+        referredUserId: "friend-2",
+        redeemedAtIso: "2026-11-23T08:00:00.000Z",
+        attributionSource: "instagram",
+      },
+      {
+        referredUserId: "user-kirk-001",
+        redeemedAtIso: "2026-11-23T09:00:00.000Z",
+        attributionSource: "direct",
+      },
+      {
+        referredUserId: "friend-3",
+        redeemedAtIso: "2026-11-24T18:00:00.000Z",
+        attributionSource: "pinterest",
+      },
+      {
+        referredUserId: "friend-4-late",
+        redeemedAtIso: "2026-11-26T01:00:00.000Z",
+        attributionSource: "tiktok",
+      },
+    ],
+  });
+
+  assert.equal(evalEarned.rewardGranted, true);
+  assert.equal(evalEarned.rewardMonthsEarned, 1);
+  assert.equal(evalEarned.qualifiedSignups, 3);
+  assert.equal(evalEarned.rejectedReasons.length, 2);
 });

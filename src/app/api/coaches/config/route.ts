@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import {
   COACH_RUNTIME_MODE_CONFIG,
   mergeCoachRuntimeConfig,
@@ -11,6 +12,15 @@ import {
 } from "../../../../lib/coaches/runtime";
 
 export const dynamic = "force-dynamic";
+
+function isAuthorizedFounderOperator(request: Request): boolean {
+  const expected = process.env.FM_OPERATOR_KEY ?? null;
+  const provided = request.headers.get("x-operator-key");
+  if (!expected || !provided || expected.length !== provided.length) {
+    return false;
+  }
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+}
 
 type ConfigPatchRequest = Partial<CoachRuntimeConfig> & {
   mode?: unknown;
@@ -56,6 +66,16 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  if (!isAuthorizedFounderOperator(request)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Founder release gate: valid x-operator-key (FM_OPERATOR_KEY) is required to modify global coach runtime config.",
+      },
+      { status: 401 },
+    );
+  }
+
   try {
     const body = (await request.json()) as ConfigPatchRequest;
     const current = await getCoachRuntimeConfig();

@@ -11,6 +11,108 @@ import {
   type TemplateId,
 } from "./email-templates";
 
+export const POST_RELEASE_3_EMAIL_SEQUENCE: readonly TemplateId[] = [
+  "post-release-sparky-welcome",
+  "post-release-tour-lift",
+  "post-release-referral-3in3",
+] as const;
+
+export type ReferralAttributionChannel =
+  | "email"
+  | "pinterest"
+  | "instagram"
+  | "tiktok"
+  | "direct";
+
+export type ReferralRedemptionRecord = {
+  referredUserId: string;
+  redeemedAtIso: string;
+  attributionSource: ReferralAttributionChannel;
+};
+
+export type ThreeFriendsInThreeDaysEvaluation = {
+  referrerUserId: string;
+  referralCode: string;
+  windowStartsAtIso: string;
+  windowExpiresAtIso: string;
+  requiredSignups: number;
+  qualifiedSignups: number;
+  qualifiedReferredUserIds: string[];
+  rejectedReasons: Array<{ referredUserId: string; reason: string }>;
+  rewardGranted: boolean;
+  rewardMonthsEarned: number;
+  privateWorkspaceIsolationEnforced: true;
+};
+
+export function evaluateThreeFriendsInThreeDaysReferral(input: {
+  referrerUserId: string;
+  referralCode: string;
+  windowStartsAtIso: string;
+  redemptions: ReferralRedemptionRecord[];
+  requiredSignups?: number;
+}): ThreeFriendsInThreeDaysEvaluation {
+  const startMs = Date.parse(input.windowStartsAtIso);
+  if (!Number.isFinite(startMs)) {
+    throw new Error("windowStartsAtIso must be a valid ISO timestamp.");
+  }
+  const windowMs = 72 * 60 * 60 * 1000; // 72 hours (3 days)
+  const expiresMs = startMs + windowMs;
+  const required = Math.max(1, input.requiredSignups ?? 3);
+
+  const seenUsers = new Set<string>();
+  const qualifiedReferredUserIds: string[] = [];
+  const rejectedReasons: Array<{ referredUserId: string; reason: string }> = [];
+
+  for (const r of input.redemptions) {
+    const uid = (r.referredUserId ?? "").trim();
+    if (!uid) continue;
+
+    if (uid === input.referrerUserId) {
+      rejectedReasons.push({
+        referredUserId: uid,
+        reason: "self_referral_prohibited",
+      });
+      continue;
+    }
+
+    if (seenUsers.has(uid)) {
+      rejectedReasons.push({
+        referredUserId: uid,
+        reason: "duplicate_referred_user",
+      });
+      continue;
+    }
+
+    const redeemedMs = Date.parse(r.redeemedAtIso);
+    if (!Number.isFinite(redeemedMs) || redeemedMs < startMs || redeemedMs > expiresMs) {
+      rejectedReasons.push({
+        referredUserId: uid,
+        reason: "outside_72_hour_window",
+      });
+      continue;
+    }
+
+    seenUsers.add(uid);
+    qualifiedReferredUserIds.push(uid);
+  }
+
+  const rewardGranted = qualifiedReferredUserIds.length >= required;
+
+  return {
+    referrerUserId: input.referrerUserId,
+    referralCode: input.referralCode,
+    windowStartsAtIso: new Date(startMs).toISOString(),
+    windowExpiresAtIso: new Date(expiresMs).toISOString(),
+    requiredSignups: required,
+    qualifiedSignups: qualifiedReferredUserIds.length,
+    qualifiedReferredUserIds,
+    rejectedReasons,
+    rewardGranted,
+    rewardMonthsEarned: rewardGranted ? 1 : 0,
+    privateWorkspaceIsolationEnforced: true,
+  };
+}
+
 export type ConsentBasis =
   | "opt_in"
   | "existing_contact"

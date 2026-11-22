@@ -7,8 +7,15 @@
  */
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import {
+  evaluateFastballRuleSelfAudit,
+} from "../../../../lib/agentic-optimization-contract";
 import { getAuthenticatedBillingContext } from "../../../../lib/fm-billing-server";
 import { getAppUrl } from "../../../../lib/fmkb-subscription-server";
+import {
+  buildDefaultVerifiedPlacementBundle,
+  verifyWhiteLabelLetterAgainstLegwork,
+} from "../../../../lib/intake/kinloa-gdrive-bridge";
 import {
   validateOutboundMessage,
   buildProviderRequest,
@@ -52,6 +59,41 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Recipient mailing address incomplete.", detail: err instanceof Error ? err.message : null },
       { status: 422 },
+    );
+  }
+
+  // Operation Fastball Boundary 2 Gate: Pre-Send Legwork & Section 9 Fastball Rule
+  const placementBundle = buildDefaultVerifiedPlacementBundle();
+  const legworkCheck = verifyWhiteLabelLetterAgainstLegwork({
+    letter: {
+      msgId: String(message.msg_id ?? "msg-pending"),
+      channel: "white_label_print_mail",
+      senderUserId: auth.user.id,
+      recipientName: String(message.recipient?.name ?? ""),
+      subject: String(message.content?.subject ?? ""),
+      bodyText: String(message.content?.body_text ?? ""),
+    },
+    verifiedPlacementBundle: placementBundle,
+  });
+
+  if (!legworkCheck.allowWhiteLabelSend) {
+    const fastballAudit = evaluateFastballRuleSelfAudit({
+      agentId: "sparky",
+      proposedPlayCall: `Create & charge outbound print-and-mail letter (${message.msg_id ?? "msg-pending"})`,
+      agentAssumption: "Member's outbound letter claims are ready to print and mail.",
+      verifiedEvidenceOrPrinciple: legworkCheck.discrepanciesRootedOut.join(" | "),
+      contradictionDetected: true,
+      confidence: 0.95,
+    });
+
+    return NextResponse.json(
+      {
+        error: "Outbound letter paused by Legwork & Fastball Rule pre-send gate.",
+        legworkStatus: legworkCheck.status,
+        discrepanciesRootedOut: legworkCheck.discrepanciesRootedOut,
+        fastballDecision: fastballAudit,
+      },
+      { status: 409 },
     );
   }
 

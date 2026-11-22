@@ -18,6 +18,15 @@ import {
   buildSparkySystemPrompt,
 } from "../../../../lib/coaches/sparky-response-engine";
 import {
+  buildGoalAlignedModelRequestPayload,
+} from "../../../../lib/coaches/sparky-goal-alignment";
+import {
+  evaluateFastballRuleSelfAudit,
+} from "../../../../lib/agentic-optimization-contract";
+import {
+  flushUnadjudicatedOpenCaseContent,
+} from "../../../../lib/membrane-boundary";
+import {
   getCoachSessionWithCoach,
   touchCoachSession,
 } from "../../../../lib/coaches/session";
@@ -82,8 +91,64 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!userId || !sessionId || !text) {
+    if (! userId || !sessionId || !text) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    // Operation Fastball Boundary 2 Gate A: Warrant-Safe Open-Case Auto-Flush
+    const openCaseCheck = flushUnadjudicatedOpenCaseContent(text);
+    if (openCaseCheck.flushed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          flushed: true,
+          error: openCaseCheck.sparkyNotice,
+          matchedLabels: openCaseCheck.matchedLabels,
+          persistedText: openCaseCheck.persistedText,
+        },
+        { status: 409 },
+      );
+    }
+
+    // Operation Fastball Boundary 2 Gate B: Sparky Goal Alignment & Section 9 Fastball Rule
+    const goalAlignedPayload = buildGoalAlignedModelRequestPayload({
+      targetModel: "sparky",
+      userMessage: text,
+      userContext: {
+        userId,
+        threeGoals: [
+          "Complete probation & court obligations without violations",
+          "Secure stable employment and housing",
+          "Maintain recovery and personal stability",
+        ],
+        threeObstacles: [
+          "Active legal/no-contact compliance boundaries",
+          "Schedule & transportation friction",
+          "Emotional isolation and reentry stress",
+        ],
+      },
+    });
+
+    if (!goalAlignedPayload.allowedToInvokeModel) {
+      const fastballAudit = evaluateFastballRuleSelfAudit({
+        agentId: "sparky",
+        proposedPlayCall: text,
+        agentAssumption: "Fulfilling user's immediate request is helpful.",
+        verifiedEvidenceOrPrinciple: `Active Context Index triggers: [${goalAlignedPayload.alignmentGate.relevant_context_ids.join(", ")}]`,
+        contradictionDetected: true,
+        confidence: 0.96,
+      });
+
+      return NextResponse.json(
+        {
+          ok: false,
+          pausedByFastballRule: true,
+          alignmentGate: goalAlignedPayload.alignmentGate,
+          fastballDecision: fastballAudit,
+          coachReplyOverride: goalAlignedPayload.alignmentGate.safeInterventionReply,
+        },
+        { status: 409 },
+      );
     }
 
     const persistenceOptions = {

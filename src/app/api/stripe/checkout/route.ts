@@ -18,11 +18,17 @@ import {
   getPacketCheckoutMissingEnv,
   getPacketBuilderPriceId,
 } from "../../../../lib/fmkb-subscription-server";
+import {
+  computeMonthlyPricing,
+  type PricingEngineInput,
+} from "../../../../lib/pricing/pricing-engine";
 
 type CheckoutKind = BillingKind;
 
 type CheckoutRequest = {
   kind?: unknown;
+  cbtModuleCompleted?: unknown;
+  byokEnabled?: unknown;
 };
 
 const STRIPE_API_VERSION = "2026-03-25.dahlia";
@@ -51,15 +57,31 @@ function normalizeCheckoutKind(kind: unknown): CheckoutKind {
   return "fm_plus";
 }
 
-function getPriceId(kind: CheckoutKind) {
+function getPriceId(
+  kind: CheckoutKind,
+  pricingInput?: Partial<PricingEngineInput>,
+) {
   switch (kind) {
-    case "fm_plus":
+    case "fm_plus": {
+      const pricing = computeMonthlyPricing({
+        cbtModuleCompleted: Boolean(pricingInput?.cbtModuleCompleted),
+        byokEnabled: Boolean(pricingInput?.byokEnabled),
+      });
+      if (pricing.qualifiesForDiscount && process.env.STRIPE_FM_PLUS_DISCOUNT_PRICE_ID) {
+        return process.env.STRIPE_FM_PLUS_DISCOUNT_PRICE_ID;
+      }
+      if (pricing.qualifiesForDiscount) {
+        // When earned discount applies and no separate discount Price ID is set,
+        // fall through to price_data with 998 cents ($9.98/mo) so Stripe charges the exact earned price.
+        return null;
+      }
       return (
         process.env.STRIPE_FM_PLUS_PRICE_ID ??
         process.env.STRIPE_FOUNDING_MELON_PRICE_ID ??
         process.env.STRIPE_PRICE_ID ??
         null
       );
+    }
     case "sponsor":
       return (
         process.env.STRIPE_SPONSOR_PASS_PRICE_ID ??
@@ -77,17 +99,28 @@ function getPriceId(kind: CheckoutKind) {
   }
 }
 
-function getCheckoutCopy(kind: CheckoutKind) {
+function getCheckoutCopy(
+  kind: CheckoutKind,
+  pricingInput?: Partial<PricingEngineInput>,
+) {
   switch (kind) {
-    case "fm_plus":
+    case "fm_plus": {
+      const pricing = computeMonthlyPricing({
+        cbtModuleCompleted: Boolean(pricingInput?.cbtModuleCompleted),
+        byokEnabled: Boolean(pricingInput?.byokEnabled),
+      });
       return {
-        name: "FM+ Pro Membership",
-        description: `${FM_TRIAL_DAYS}-day free trial, then monthly FM+ access. Cancel before day ${FM_TRIAL_DAYS + 1} and pay $0.`,
-        amount: 1999,
+        name: pricing.qualifiesForDiscount
+          ? `FM+ Pro Membership (${pricing.pathwayBadge})`
+          : "FM+ Pro Membership",
+        description: `${FM_TRIAL_DAYS}-day free trial, then ${pricing.effectivePriceFormatted}/mo FM+ access (${pricing.explanation}). Cancel before day ${FM_TRIAL_DAYS + 1} and pay $0.`,
+        amount: pricing.effectivePriceCents,
+        pricing,
         mode: "subscription" as const,
         successPath: "/dashboard",
         cancelPath: "/pricing",
       };
+    }
     case "sponsor":
       return {
         name: "Sponsor one FM plan for a month",
@@ -138,8 +171,11 @@ function getCheckoutCopy(kind: CheckoutKind) {
   }
 }
 
-function buildLineItem(kind: CheckoutKind) {
-  const price = getPriceId(kind);
+function buildLineItem(
+  kind: CheckoutKind,
+  pricingInput?: Partial<PricingEngineInput>,
+) {
+  const price = getPriceId(kind, pricingInput);
 
   if (price) {
     return {
@@ -148,7 +184,7 @@ function buildLineItem(kind: CheckoutKind) {
     };
   }
 
-  const copy = getCheckoutCopy(kind);
+  const copy = getCheckoutCopy(kind, pricingInput);
 
   return {
     price_data: {
@@ -197,7 +233,11 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => ({}))) as CheckoutRequest;
     const kind = normalizeCheckoutKind(body.kind);
-    const copy = getCheckoutCopy(kind);
+    const pricingInput: Partial<PricingEngineInput> = {
+      cbtModuleCompleted: Boolean(body.cbtModuleCompleted),
+      byokEnabled: Boolean(body.byokEnabled),
+    };
+    const copy = getCheckoutCopy(kind, pricingInput);
     const secretKey = process.env.STRIPE_SECRET_KEY;
     const billingContext = await getAuthenticatedBillingContext(request, {
       includeBillingProfile: true,
@@ -295,7 +335,7 @@ export async function POST(request: Request) {
     const session = await stripe.checkout.sessions.create(
       {
         mode: copy.mode,
-        line_items: [buildLineItem(kind)] as never,
+        line_items: [buildLineItem(kind, pricingInput)] as never,
         allow_promotion_codes: true,
         billing_address_collection: "auto",
         client_reference_id: authUser?.id,

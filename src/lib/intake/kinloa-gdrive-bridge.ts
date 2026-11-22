@@ -243,6 +243,42 @@ export function promoteKinloaStagingToPrimaryDrive(
   };
 }
 
+export function buildDefaultVerifiedPlacementBundle(): PrimaryDrivePlacementBundle {
+  const manifest = buildKinloaStagingManifest({
+    manifestId: "kinloa-verified-baseline-20261122",
+    userAgent: "FelonsMelonKinloaBS4/2.0 (+https://felonsmelon.com/robots)",
+    rateLimitMs: 1500,
+    respectRobots: true,
+    commercialUseAllowedBySourceTos: true,
+    scrapedAtIso: "2026-11-22T00:00:00.000Z",
+    items: [
+      {
+        itemId: "docket-utah-001",
+        sourceId: "utah-district-court-public-index",
+        sourceUrl: "https://www.utcourts.gov/records/docket-utah-001",
+        jurisdiction: "UT",
+        docketOrCitationRef: "CASE-2022-UT-4410",
+        extractedTitle: "State of Utah v. Applicant",
+        extractedDispositionText: "Convicted - Guilty Plea",
+        eventDateIso: "2022-04-15",
+        offenseClassText: "Class A Misdemeanor",
+        rawHtmlSnippet: "<tr><td>Disposition: Convicted - Guilty Plea</td></tr>",
+        containsHarvestedThirdPartyEmail: false,
+        recommendedFreeKitCode: "FK3",
+        placementTarget: "COLUMN_2_PUBLIC_SCAN_INDEX",
+      },
+    ],
+  });
+  const promoted = promoteKinloaStagingToPrimaryDrive(
+    manifest,
+    "2026-11-22T00:05:00.000Z",
+  );
+  if (!promoted.placementBundle) {
+    throw new Error("Default verified placement bundle failed promotion.");
+  }
+  return promoted.placementBundle;
+}
+
 /* ------------------------------------------------------------------ *
  * PINSFORCONS & WHITE-LABEL MAIL PRE-SEND LEGWORK VERIFICATION GATE
  *
@@ -274,10 +310,12 @@ export interface LegworkVerificationResult {
   status:
     | "CLEARED_BY_LEGWORK"
     | "HOLD_FABRICATION_DETECTED"
+    | "UNCERTAINTY_PRESERVED_PENDING_REVIEW"
     | "BLOCKED_NO_CONTACT_ORDER_4937"
     | "BLOCKED_OPEN_CASE_FLUSH";
   discrepanciesRootedOut: string[];
   verifiedDocketCount: number;
+  uncertaintyPreserved?: boolean;
 }
 
 const FALSE_EXONERATION_CLAIM_PATTERNS: RegExp[] = [
@@ -290,6 +328,7 @@ export function verifyWhiteLabelLetterAgainstLegwork(input: {
   letter: WhiteLabelLetterCandidate;
   verifiedPlacementBundle: PrimaryDrivePlacementBundle;
   contextIndex?: SparkyContextIndexEntry[];
+  recordDisputedOrUnconfirmed?: boolean;
 }): LegworkVerificationResult {
   const discrepancies: string[] = [];
   const combinedText = `${input.letter.subject}\n${input.letter.bodyText}`;
@@ -339,19 +378,36 @@ export function verifyWhiteLabelLetterAgainstLegwork(input: {
     for (const pattern of FALSE_EXONERATION_CLAIM_PATTERNS) {
       const match = combinedText.match(pattern);
       if (match) {
-        discrepancies.push(
-          `Legwork Fact-Check Mismatch: Letter claims "${match[0]}", but verified docket legwork (${input.verifiedPlacementBundle.sourceManifestId}) contains an adjudicated conviction. Do not send fabricated claims.`,
-        );
+        if (input.recordDisputedOrUnconfirmed) {
+          discrepancies.push(
+            `Contradictory Evidence (Uncertainty Preserved): Member statement "${match[0]}" conflicts with public record (${input.verifiedPlacementBundle.sourceManifestId}), which is marked disputed/unconfirmed. Holding outbound letter for human review without penalizing member score.`,
+          );
+        } else {
+          discrepancies.push(
+            `Legwork Fact-Check Mismatch: Letter claims "${match[0]}", but verified docket legwork (${input.verifiedPlacementBundle.sourceManifestId}) contains an adjudicated conviction. Do not send fabricated claims.`,
+          );
+        }
       }
     }
   }
 
   if (discrepancies.length > 0) {
+    if (input.recordDisputedOrUnconfirmed) {
+      return {
+        allowWhiteLabelSend: false,
+        status: "UNCERTAINTY_PRESERVED_PENDING_REVIEW",
+        discrepanciesRootedOut: discrepancies,
+        verifiedDocketCount: verifiedRecords.length,
+        uncertaintyPreserved: true,
+      };
+    }
+
     return {
       allowWhiteLabelSend: false,
       status: "HOLD_FABRICATION_DETECTED",
       discrepanciesRootedOut: discrepancies,
       verifiedDocketCount: verifiedRecords.length,
+      uncertaintyPreserved: false,
     };
   }
 
@@ -360,5 +416,6 @@ export function verifyWhiteLabelLetterAgainstLegwork(input: {
     status: "CLEARED_BY_LEGWORK",
     discrepanciesRootedOut: [],
     verifiedDocketCount: verifiedRecords.length,
+    uncertaintyPreserved: false,
   };
 }

@@ -508,9 +508,13 @@ export interface HonestyAttestationRecord {
 }
 
 export interface AdaptiveHonestyMetricEvaluation {
-  mode: "STANDARD_BALANCED_METRICS" | "HONESTY_RECOVERY_RECALIBRATION";
+  mode:
+    | "STANDARD_BALANCED_METRICS"
+    | "HONESTY_RECOVERY_RECALIBRATION"
+    | "UNCERTAINTY_PRESERVED_PENDING_REVIEW";
   attestationValid: boolean;
   dishonestyDetected: boolean;
+  uncertaintyPreserved?: boolean;
   triggers: string[];
   activeWeights: {
     honesty: number;
@@ -533,6 +537,7 @@ export function evaluateHonestyMetricRecalibration(input: {
   goalCompletionScore: number;
   selfNarrativeDrift?: number;
   legworkFabricationDetected?: boolean;
+  recordDisputedOrUnconfirmed?: boolean;
   legworkDiscrepancyNotes?: string[];
   attestation?: HonestyAttestationRecord | null;
 }): AdaptiveHonestyMetricEvaluation {
@@ -547,12 +552,24 @@ export function evaluateHonestyMetricRecalibration(input: {
   if (!attestationValid) {
     triggers.push("MISSING_SIGNED_HONESTY_ATTESTATION");
   }
-  if (input.legworkFabricationDetected) {
+
+  const isDisputedUncertainty =
+    Boolean(input.legworkFabricationDetected) && Boolean(input.recordDisputedOrUnconfirmed);
+  const confirmedLegworkFabrication =
+    Boolean(input.legworkFabricationDetected) && !input.recordDisputedOrUnconfirmed;
+
+  if (isDisputedUncertainty) {
+    triggers.push("CONTRADICTORY_EVIDENCE_UNCERTAINTY_PRESERVED");
+    for (const note of input.legworkDiscrepancyNotes ?? []) {
+      triggers.push(note);
+    }
+  } else if (confirmedLegworkFabrication) {
     triggers.push("LEGWORK_DOCKET_FABRICATION_MISMATCH");
     for (const note of input.legworkDiscrepancyNotes ?? []) {
       triggers.push(note);
     }
   }
+
   if (input.honestyScore < 60) {
     triggers.push(`LOW_HONESTY_SCORE (${input.honestyScore}/100 < 60 threshold)`);
   }
@@ -561,7 +578,7 @@ export function evaluateHonestyMetricRecalibration(input: {
   }
 
   const dishonestyDetected =
-    Boolean(input.legworkFabricationDetected) ||
+    confirmedLegworkFabrication ||
     input.honestyScore < 60 ||
     (input.selfNarrativeDrift ?? 0) >= 40;
 
@@ -578,8 +595,8 @@ export function evaluateHonestyMetricRecalibration(input: {
       input.goalCompletionScore * FM_SCORE_WEIGHTS.goal,
   );
 
-  // When legwork catches an outright fabrication, effective honesty component is capped at 25 until corrected
-  const effectiveHonestyComponent = input.legworkFabricationDetected
+  // When legwork catches a confirmed fabrication (not a disputed/low-confidence record), cap honesty at 25
+  const effectiveHonestyComponent = confirmedLegworkFabrication
     ? Math.min(input.honestyScore, 25)
     : input.honestyScore;
 
@@ -594,18 +611,23 @@ export function evaluateHonestyMetricRecalibration(input: {
     ? recalibratedCompositeScore
     : standardCompositeScore;
 
+  const mode = shouldRecalibrate
+    ? "HONESTY_RECOVERY_RECALIBRATION"
+    : isDisputedUncertainty
+      ? "UNCERTAINTY_PRESERVED_PENDING_REVIEW"
+      : "STANDARD_BALANCED_METRICS";
+
   return {
-    mode: shouldRecalibrate
-      ? "HONESTY_RECOVERY_RECALIBRATION"
-      : "STANDARD_BALANCED_METRICS",
+    mode,
     attestationValid,
     dishonestyDetected,
+    uncertaintyPreserved: isDisputedUncertainty,
     triggers,
     activeWeights,
     standardCompositeScore,
     recalibratedCompositeScore,
     effectiveCompositeScore,
-    outboundMailAndPacketsFrozen: shouldRecalibrate,
+    outboundMailAndPacketsFrozen: shouldRecalibrate || isDisputedUncertainty,
     prescribedFMWorkModules: shouldRecalibrate
       ? [
           "fm-work-03-integrity (Module 03: Integrity — Keep Your Word & Match the Record)",
@@ -614,6 +636,8 @@ export function evaluateHonestyMetricRecalibration(input: {
       : [],
     restorationRequirement: shouldRecalibrate
       ? "Sign the Honesty Attestation, remove any fabricated disposition claims so your letter matches Column 3 verified docket legwork, and complete Integrity/Accountability verification to restore 25/25/25/25 metrics and unfreeze outbound mail."
-      : "Honesty verified and signed. Standard 25/25/25/25 balanced metrics active and outbound white-label mail unlocked.",
+      : isDisputedUncertainty
+        ? "Contradictory public record flagged for human review. Your 25/25/25/25 score metrics are preserved without penalty while the disputed claim is verified."
+        : "Honesty verified and signed. Standard 25/25/25/25 balanced metrics active and outbound white-label mail unlocked.",
   };
 }

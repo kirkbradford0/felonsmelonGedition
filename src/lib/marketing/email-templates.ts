@@ -10,6 +10,9 @@ export type TemplateCategory = "marketing" | "transactional";
 export type TemplateId =
   | "campaign-initial"
   | "campaign-initial-plain"
+  | "post-release-sparky-welcome"
+  | "post-release-tour-lift"
+  | "post-release-referral-3in3"
   | "welcome"
   | "account-confirmation"
   | "narrative-saved"
@@ -173,6 +176,161 @@ export const EMAIL_TEMPLATES: Record<TemplateId, EmailTemplate> = {
       FOOTER_TEXT,
     ].join("\n"),
     html: null,
+  },
+
+  "post-release-sparky-welcome": {
+    id: "post-release-sparky-welcome",
+    category: "marketing",
+    purpose:
+      "Email 1 of the 20% post-release 3-email campaign: leads with Start With Sparky + live Column 1 Interview Card and Nikola visible as the employment/compliance guardrail.",
+    subject: "Start with Sparky — your Fresh Start plan, built around you",
+    preheader:
+      "No one-size-fits-all checklist. Answer one question at a time and see your plan build live.",
+    requiredFields: [
+      "firstName",
+      "link",
+      "unsubscribeUrl",
+      "preferencesUrl",
+      "postalAddress",
+      "senderName",
+    ],
+    text: [
+      "Hi {{first_name}},",
+      "",
+      "Welcome to Felons Melon (felonsmelon.com).",
+      "",
+      "Coming home shouldn't mean getting buried in repetitive forms or generic checklists that ignore what you're actually dealing with today.",
+      "",
+      "Start with Sparky—a straightforward, one-question-at-a-time onboarding conversation that builds your personal Fresh Start dashboard live as you talk. Share only what you choose, skip what you aren't ready to answer, and stay in control of what stays private.",
+      "",
+      "Start With Sparky: {{link}}",
+      "",
+      "Need a guardrail or employment/compliance backup?",
+      "Nikola is built right into your workspace—ready whenever you hit a snag, need work-readiness support, or want a second set of eyes.",
+      "",
+      "You own your story. We just help you organize it and act on it. Joining does not guarantee an interview, job offer, or placement.",
+      FOOTER_TEXT,
+    ].join("\n"),
+    html: wrapHtml(
+      [
+        heading("Start with Sparky — your Fresh Start plan, built around you"),
+        paragraph("Hi {{first_name}},"),
+        paragraph(
+          "Coming home shouldn't mean getting buried in repetitive forms or generic checklists that ignore what you're actually dealing with today.",
+        ),
+        paragraph(
+          "Start with Sparky—a straightforward, one-question-at-a-time onboarding conversation that builds your personal Fresh Start dashboard live as you talk. Share only what you choose, skip what you aren't ready to answer, and stay in control of what stays private.",
+        ),
+        button("{{link}}", "Start With Sparky"),
+        paragraph(
+          "<strong>Need a guardrail or employment/compliance backup?</strong> Nikola is built right into your workspace—ready whenever you hit a snag, need work-readiness support, or want a second set of eyes.",
+        ),
+        paragraph(
+          "You own your story. We just help you organize it and act on it. Joining does not guarantee an interview, job offer, or placement.",
+        ),
+      ].join(""),
+    ),
+  },
+
+  "post-release-tour-lift": {
+    id: "post-release-tour-lift",
+    category: "marketing",
+    purpose:
+      "Email 2 of the post-release sequence: explains the 3-Column Privacy Membrane via the 2-minute TOUR and lifts Pinterest, Instagram, and TikTok channels.",
+    subject: "Why standard reentry systems miss the mark (See the TOUR)",
+    preheader:
+      "Everyone's obstacles, schedule, and goals are different. See how Felon's Melon + AI adapts to yours.",
+    requiredFields: [
+      "firstName",
+      "link",
+      "unsubscribeUrl",
+      "preferencesUrl",
+      "postalAddress",
+      "senderName",
+    ],
+    text: [
+      "Hi {{first_name}},",
+      "",
+      "Standard reentry systems expect every person to conform to the exact same rigid track—even when housing, transportation, treatment schedules, and county requirements look completely different from person to person.",
+      "",
+      "Take the 2-minute TOUR to see how Felons Melon + AI works differently:",
+      "- Column 1 (My Story): Your goals, obstacles, and verified progress—private by default.",
+      "- Column 2 (What's Out There): Optional, opt-in public record discovery you control and can dispute.",
+      "- Column 3 (Formal Review): Defaults to NOT REQUESTED — NO FORMAL CHECK PERFORMED, and is never run without your separate, explicit consent.",
+      "",
+      "See the TOUR: {{link}}",
+      "",
+      "Follow & share practical reentry tools across our channels:",
+      "- Pinterest: Browse visual resource boards, family worksheets & kit links on felonsmelon.com.",
+      "- Instagram: Quick walkthroughs & direct links to Sparky and the Tour.",
+      "- TikTok: Real-world tips, kit breakdowns, and Fresh Start guides.",
+      FOOTER_TEXT,
+    ].join("\n"),
+    html: wrapHtml(
+      [
+        heading("Why standard reentry systems miss the mark"),
+        paragraph("Hi {{first_name}},"),
+        paragraph(
+          "Standard reentry systems expect every person to conform to the exact same rigid track—even when housing, transportation, treatment schedules, and county requirements look completely different from person to person.",
+        ),
+        paragraph("<strong>Take the 2-minute TOUR to see how Felons Melon + AI works differently:</strong>"),
+        bulletList([
+          "<strong>Column 1 (My Story):</strong> Your goals, obstacles, and verified progress—private by default.",
+          "<strong>Column 2 (What's Out There):</strong> Optional, opt-in public record discovery you control and can dispute.",
+          "<strong>Column 3 (Formal Review):</strong> Defaults to NOT REQUESTED — NO FORMAL CHECK PERFORMED, and is never run without your separate, explicit consent.",
+        ]),
+        button("{{link}}", "See the TOUR"),
+        paragraph(
+          "Follow & share practical reentry tools across Pinterest (visual worksheets & kits), Instagram (Sparky & Tour walkthroughs), and TikTok (Fresh Start guides).",
+        ),
+      ].join(""),
+    ),
+  },
+
+  "post-release-referral-3in3": {
+    id: "post-release-referral-3in3",
+    category: "marketing",
+    purpose:
+      "Email 3 of the post-release sequence: peer referral multiplier ('Sign up 3 friends in 3 days = 1 additional free month') with strict per-user workspace isolation.",
+    subject: "Know 3 people who could use a Fresh Start? Get an extra month free",
+    preheader:
+      "Invite 3 friends within 3 days and unlock an additional free month on Felon's Melon.",
+    requiredFields: [
+      "firstName",
+      "link",
+      "unsubscribeUrl",
+      "preferencesUrl",
+      "postalAddress",
+      "senderName",
+    ],
+    text: [
+      "Hi {{first_name}},",
+      "",
+      "Reentry works better when your circle has the same tools in their corner.",
+      "",
+      "Share your personal Felons Melon invite link with friends, peers, or family members who are rebuilding right now:",
+      "",
+      "Sign up 3 friends in 3 days -> get 1 additional month free.",
+      "",
+      "Open your referral invite link: {{link}}",
+      "",
+      "Each friend you invite starts in their own private workspace—your personal story, goals, and records are never shared with anyone you refer.",
+      FOOTER_TEXT,
+    ].join("\n"),
+    html: wrapHtml(
+      [
+        heading("Know 3 people who could use a Fresh Start?"),
+        paragraph("Hi {{first_name}},"),
+        paragraph("Reentry works better when your circle has the same tools in their corner."),
+        paragraph(
+          "<strong>Sign up 3 friends in 3 days &rarr; get 1 additional month free.</strong>",
+        ),
+        button("{{link}}", "Copy & Share My Invite Link"),
+        paragraph(
+          "Each friend you invite starts in their own private workspace—your personal story, goals, and records are never shared with anyone you refer.",
+        ),
+      ].join(""),
+    ),
   },
 
   welcome: {
