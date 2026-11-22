@@ -207,13 +207,22 @@ export default function TeslaIntro() {
         <p className="text-xs uppercase tracking-[0.25em] text-fm-muted-cool">
           Reentry starts here · Free Sparky &amp; Nikola Intake
         </p>
-        <button
-          className="fm-btn-primary px-10 py-4 text-base"
-          onClick={() => router.push("/start/gender")}
-          type="button"
-        >
-          Start Free Intake with Sparky &amp; Nikola
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            className="fm-btn-primary px-8 py-4 text-base"
+            onClick={() => router.push("/interview")}
+            type="button"
+          >
+            Start Split-Screen Sparky Interview + Context Sheet →
+          </button>
+          <button
+            className="rounded-xl border border-[#39FF14]/40 bg-black/50 px-6 py-4 font-mono text-xs font-bold uppercase tracking-wider text-[#39FF14] hover:bg-[#39FF14]/15"
+            onClick={() => router.push("/start/gender")}
+            type="button"
+          >
+            Classic Intake Wizard →
+          </button>
+        </div>
       </motion.div>
     </motion.div>
   );

@@ -12,6 +12,13 @@ import { useFMShellState } from "../../components/fm/useFMShellState";
 import { FM_REFERRAL_UNLOCK_COUNT } from "../../lib/fm-access";
 import { clearClawPrefill, readClawPrefill } from "../../lib/fm/claw/storage";
 import { buildFMEmploymentEngineResult } from "../../lib/employment/fm-employment-engine";
+import ResumeUploader from "../../components/hyperjobs/ResumeUploader";
+import {
+  UPLOADED_RESUME_STORAGE_KEY,
+  loadLivingInterviewContext,
+  rebuildResumeFromOldOrGappedInput,
+  saveLivingInterviewContext,
+} from "../../lib/fm-living-interview-context";
 import type {
   FMEmploymentEngineResult,
   FMJobInput,
@@ -95,10 +102,58 @@ export default function EmploymentPage() {
   const [lastAction, setLastAction] = useState("");
   const [referralExportsUsed, setReferralExportsUsed] = useState(0);
   const [referralExportActive, setReferralExportActive] = useState(false);
+  const [uploadedResumeName, setUploadedResumeName] = useState<string>("");
+  const [rebuiltResumePreview, setRebuiltResumePreview] = useState<string>("");
 
   useEffect(() => {
     setReferralExportsUsed(readReferralExportsUsed());
+    const living = loadLivingInterviewContext();
+    if (living?.resume) {
+      setUploadedResumeName(living.resume.fileName);
+      setRebuiltResumePreview(living.resume.rebuiltPreview);
+    } else if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem(UPLOADED_RESUME_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { fileName?: string; rebuiltPreview?: string };
+          if (parsed.fileName) setUploadedResumeName(parsed.fileName);
+          if (parsed.rebuiltPreview) setRebuiltResumePreview(parsed.rebuiltPreview);
+        }
+      } catch {
+        // Ignore storage read error
+      }
+    }
   }, []);
+
+  function handleResumeUploaded(extractedText: string, fileName: string) {
+    const living = loadLivingInterviewContext();
+    const rebuilt = rebuildResumeFromOldOrGappedInput({
+      rawResumeText: extractedText,
+      subjectName: living?.subjectName || "Candidate",
+      cityState: living?.cityState || "Utah",
+      topSkillProof: living?.topSkillProof || "",
+      goals: living?.goals || ["Full-time fair-chance employment", "", ""],
+    });
+    const record = {
+      fileName,
+      uploadedAtIso: new Date().toISOString(),
+      rawText: extractedText,
+      rebuiltPreview: rebuilt,
+      isOldOrGapped: true,
+    };
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(UPLOADED_RESUME_STORAGE_KEY, JSON.stringify(record));
+    }
+    if (living) {
+      saveLivingInterviewContext({
+        ...living,
+        resume: record,
+      });
+    }
+    setUploadedResumeName(fileName);
+    setRebuiltResumePreview(rebuilt);
+    setLastAction(`Loaded "${fileName}" — rebuilt a fresh reentry resume draft from it!`);
+  }
 
   useEffect(() => {
     const prefill = readClawPrefill();
@@ -201,6 +256,47 @@ export default function EmploymentPage() {
       title="Employment Engine"
       {...shell}
     >
+      <section className="mb-4 rounded-xl border border-emerald-500/35 bg-[#08120b] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#00ff41]">
+              Step 1 · Resume Upload &amp; Rebuild (Old Resumes Welcome!)
+            </p>
+            <h2 className="mt-1 text-lg font-black text-white">
+              Upload your resume — even if it&apos;s years old or has employment gaps
+            </h2>
+            <p className="mt-1 max-w-3xl text-xs leading-5 text-amber-100">
+              <strong>Don&apos;t stress if your resume is old:</strong> If your resume is outdated,
+              rough, or has gaps from incarceration or treatment,{" "}
+              <strong>that is 100% okay — we will help you build a fresh one from it.</strong>
+            </p>
+          </div>
+          {rebuiltResumePreview ? (
+            <button
+              type="button"
+              onClick={() => downloadTextFile("rebuilt-reentry-resume.txt", rebuiltResumePreview)}
+              className="rounded-lg bg-[#00ff41] px-4 py-2 font-mono text-xs font-black uppercase tracking-wider text-black"
+            >
+              ⬇ Download Rebuilt Resume (.txt)
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ResumeUploader onResumeParsed={handleResumeUploaded} />
+          <div className="rounded-lg border border-white/10 bg-black/40 p-4">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#00ff41]">
+              {uploadedResumeName
+                ? `Rebuilt Resume Draft (from ${uploadedResumeName})`
+                : "Rebuilt Resume Preview"}
+            </p>
+            <pre className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-zinc-200">
+              {rebuiltResumePreview ||
+                "Upload any .txt, .pdf, or .docx resume on the left (even if it's old) and Sparky + Nikola will generate an honest, employer-ready draft right here."}
+            </pre>
+          </div>
+        </div>
+      </section>
+
       <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#00ff41]/25 bg-[#08110a] p-4">
         <div>
           <p className="text-sm font-black text-white">Looking for work, not a packet yet?</p>

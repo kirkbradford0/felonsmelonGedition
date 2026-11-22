@@ -26,20 +26,18 @@ export default function ResumeUploader({ onResumeParsed }: ResumeUploaderProps) 
     }
 
     const identity = await getHyperJobsBrowserIdentity();
-
-    if (!identity.accessToken) {
-      throw new Error("Sign in to upload a resume.");
-    }
-
     const formData = new FormData();
     formData.append("file", file);
 
+    const headers: Record<string, string> = {};
+    if (identity.accessToken) {
+      headers.Authorization = `Bearer ${identity.accessToken}`;
+    }
+
     const response = await fetch("/api/hyperjobs/extract-text", {
-      body: formData,
-      headers: {
-        Authorization: `Bearer ${identity.accessToken}`,
-      },
       method: "POST",
+      headers,
+      body: formData,
     });
 
     const data = (await response.json()) as { text?: string; error?: string };
@@ -142,6 +140,10 @@ export default function ResumeUploader({ onResumeParsed }: ResumeUploaderProps) 
               </p>
               <p className="mt-2 text-sm leading-6 text-slate-400">
                 Or click to browse. HyperJobs accepts .txt, .docx, and .pdf files.
+              </p>
+              <p className="mt-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-100">
+                If your resume is old, outdated, or has gaps — that&apos;s 100% okay. Upload what
+                you have and we will help you build from it.
               </p>
             </>
           )}

@@ -1,26 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import PreAuthInterviewFlow from "../../components/onboarding/v2/PreAuthInterviewFlow";
 
-export default function InterviewPage() {
+export const metadata: Metadata = {
+  title: "Sparky Interview & Live Context Sheet — Felon's Melon",
+  description:
+    "Walk through the Sparky interview while your 3-Column Membrane, net scrape comparison, 3 goals, 3 friction points, and downloadable Context Sheet fill in live.",
+};
+
+export default function PublicInterviewPage() {
   return (
-    <main className="min-h-screen bg-[#0a0a0a] px-4 py-10 text-[#F5F5F5] sm:px-6">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <header>
-          <p className="font-mono text-xs uppercase tracking-[0.28em] text-[#00FF41]">
-            Interview first
-          </p>
-          <h1 className="mt-3 font-mono text-4xl font-bold leading-tight">
-            Answer the core. See your narrative. Then sign up.
-          </h1>
-          <p className="mt-4 text-sm leading-7 text-[#888888]">
-            Gate A core is the 14-question fast lane: enough signal for the narrative and Engine A.
-            The enrichment questions still matter, but they can wait until after the first win.
-          </p>
-          <p className="mt-4 rounded-2xl border border-[#FFD700]/25 bg-[#FFD700]/5 px-4 py-3 text-sm leading-6 text-[#FFD700]">
-            User protection stays active: this preview does not replace legal, medical, crisis, or
-            recovery support. Sparky mirror and quarantine gates still run before anything gets locked
-            into the authenticated plan.
-          </p>
-        </header>
+    <main className="min-h-screen bg-[#070709] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <Link
+            href="/"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400 hover:text-[#39FF14]"
+          >
+            ← Felon&apos;s Melon Home
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#39FF14]">
+              30 Days Free · No Card Until Renewal Day
+            </span>
+            <Link
+              href="/app/dashboard"
+              className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs text-zinc-200 hover:border-[#39FF14]/50 hover:text-white"
+            >
+              Jump to 3-Column Dashboard →
+            </Link>
+            <Link
+              href="/login?next=/app/dashboard"
+              className="font-mono text-xs text-zinc-400 hover:text-white"
+            >
+              Sign in →
+            </Link>
+          </div>
+        </div>
 
         <PreAuthInterviewFlow />
       </div>

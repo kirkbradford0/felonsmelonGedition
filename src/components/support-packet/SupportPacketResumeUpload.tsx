@@ -47,20 +47,18 @@ export default function SupportPacketResumeUpload({
     }
 
     const identity = await getHyperJobsBrowserIdentity();
-
-    if (!identity.accessToken) {
-      throw new Error("Sign in to upload a resume.");
-    }
-
     const formData = new FormData();
     formData.append("file", file);
 
+    const headers: Record<string, string> = {};
+    if (identity.accessToken) {
+      headers.Authorization = `Bearer ${identity.accessToken}`;
+    }
+
     const response = await fetch("/api/hyperjobs/extract-text", {
-      body: formData,
-      headers: {
-        Authorization: `Bearer ${identity.accessToken}`,
-      },
       method: "POST",
+      headers,
+      body: formData,
     });
     const data = (await response.json()) as { error?: string; text?: string };
 
@@ -108,6 +106,10 @@ export default function SupportPacketResumeUpload({
         <span className="text-sm font-semibold text-white">Upload resume</span>
         <span className="mt-2 text-sm text-white/60">
           Add a .txt, .docx, or .pdf resume. FM extracts the text server-side and saves it into this packet.
+        </span>
+        <span className="mt-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+          If your resume is old, outdated, or has employment gaps — that&apos;s 100% okay. Upload
+          whatever you have and we will help you build from it.
         </span>
         <input
           accept={ACCEPTED_EXTENSIONS.join(",")}

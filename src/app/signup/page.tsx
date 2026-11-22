@@ -22,6 +22,8 @@ import {
   signUpWithEmail,
 } from "../../lib/supabase";
 import { PUBLIC_SUPPORT_EMAIL } from "../../lib/public-site-copy";
+import { applyDeploySessionCookies } from "../../lib/fm-consent";
+import { loadLivingInterviewContext } from "../../lib/fm-living-interview-context";
 
 const MEMBER_PATH_OPTIONS = [
   {
@@ -77,6 +79,11 @@ export default function SignupPage() {
     const rememberedLevel = loadMemoryLevel();
     if (isMemoryLevel(rememberedLevel)) {
       setMemoryLevel(rememberedLevel);
+    }
+
+    const living = loadLivingInterviewContext();
+    if (living?.deliveryEmail && !email) {
+      setEmail(living.deliveryEmail);
     }
   }, []);
 
@@ -246,6 +253,44 @@ export default function SignupPage() {
             ) : null}
           </section>
         ) : null}
+
+        <section className="rounded-2xl border border-[#00ff41]/35 bg-[#071409] p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#00ff41]">
+            ✓ 30-Day Free Start · No Credit Card Gathered Today
+          </p>
+          <ul className="mt-2 space-y-1.5 text-xs leading-5 text-white/80">
+            <li>
+              • <strong>$0.00 charged today:</strong> Your first 30 days are free. We do{" "}
+              <span className="underline">not</span> collect a card at sign-up.
+            </li>
+            <li>
+              • <strong>Reminder before billing:</strong> After your first month, membership is
+              $19.95/mo (or $9.98/mo half-off when you finish 1 module a month or use your own AI
+              key). We email you a reminder before renewal and{" "}
+              <strong>only ask for a card on the day of billing renewal</strong> if you decide to
+              keep going.
+            </li>
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const uid = `fm-member-${(email.trim() || "pilot").replace(/[^a-z0-9]/gi, "-")}`;
+                applyDeploySessionCookies(uid);
+                redirectAfterAuth(nextPath || "/app/dashboard");
+              }}
+              className="rounded-xl bg-[#00ff41] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-black hover:bg-[#39ff14]"
+            >
+              Continue Straight to My 3-Column Dashboard →
+            </button>
+            <Link
+              href="/interview"
+              className="rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-white hover:border-[#00ff41]"
+            >
+              ← Back to Sparky Interview &amp; Context Sheet
+            </Link>
+          </div>
+        </section>
 
         <section className="rounded-2xl border border-white/10 bg-[#111111] p-6">
           {configured ? (

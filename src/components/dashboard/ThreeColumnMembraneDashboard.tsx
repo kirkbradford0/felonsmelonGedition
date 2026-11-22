@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  formatContextSheetDownloadText,
+  loadLivingInterviewContext,
+  type LivingInterviewContextState,
+} from "../../lib/fm-living-interview-context";
 import {
   calculatePretrialEconomicPressureIndex,
   createDefaultBaselineMemory,
@@ -342,6 +347,61 @@ export default function ThreeColumnMembraneDashboard() {
   const [byokEnabled, setByokEnabled] = useState(false);
   const [byokProvider, setByokProvider] = useState<ByokProvider>("gemini");
   const [byokApiKeyInput, setByokApiKeyInput] = useState("");
+  const [livingContext, setLivingContext] = useState<LivingInterviewContextState | null>(null);
+
+  useEffect(() => {
+    const loaded = loadLivingInterviewContext();
+    if (!loaded) return;
+    setLivingContext(loaded);
+    if (loaded.goals.some((g) => g.trim())) {
+      setThreeGoalsInput([
+        loaded.goals[0] || "Land a $22+/hr CDL or warehouse lead role",
+        loaded.goals[1] || "Get my dismissal & 7-year records cleaned up",
+        loaded.goals[2] || "Lock in stable housing with zero background drama",
+      ]);
+    }
+    if (loaded.frictions.some((f) => f.trim())) {
+      setThreeFrictionsInput([
+        loaded.frictions[0] || "Background check anxiety on job applications",
+        loaded.frictions[1] || "Old mugshot & court docket links on Google",
+        loaded.frictions[2] || "Tight schedule with weekly PO / court check-ins",
+      ]);
+    }
+    if (loaded.scrapeCompleted) {
+      setIdentityConfirmedForScan(true);
+      setScanConfirmed(true);
+    }
+    if (loaded.contentToClearInput.trim() || loaded.selectedClearTags.length > 0) {
+      const clearSummary =
+        loaded.contentToClearInput.trim() || loaded.selectedClearTags.join(", ");
+      setPrivacyScopes((prev) => {
+        if (prev.some((p) => p.id === "scope-sparky-interview-clear")) return prev;
+        return [
+          {
+            id: "scope-sparky-interview-clear",
+            label: "Sparky Interview Clear / Privacy Directive",
+            category: "recovery_core",
+            evidenceClass: "SELF_REPORT",
+            disposition: "private",
+            description: clearSummary,
+          },
+          ...prev,
+        ];
+      });
+    }
+  }, []);
+
+  const handleDownloadLivingContextTxt = () => {
+    if (!livingContext || typeof window === "undefined") return;
+    const text = formatContextSheetDownloadText(livingContext);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "felons-melon-context-sheet-and-letter.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const pricing = computeMonthlyPricing({
     cbtModuleCompleted: cbtCompleted,
@@ -464,6 +524,89 @@ export default function ThreeColumnMembraneDashboard() {
       aria-label="Three-Column Privacy Membrane & Record Comparison Dashboard"
       className="space-y-6"
     >
+      {/* Sparky Interview Context Sheet Download, 3 Goals / 3 Frictions, Billing Reminder & Doorways Hub */}
+      <div className="rounded-2xl border border-[#00FF41]/50 bg-gradient-to-br from-[#0d1910] via-[#0b120d] to-[#090d0a] p-5 shadow-xl">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="font-mono text-xs font-extrabold uppercase tracking-widest text-[#00FF41]">
+              ✓ SPARKY INTERVIEW CONTEXT SHEET &amp; LAUNCH DOORWAYS
+            </span>
+            <h3 className="mt-1 text-lg font-extrabold text-white sm:text-xl">
+              {livingContext?.subjectName
+                ? `${livingContext.subjectName}'s Context Sheet, 3 Goals, 3 Friction Points & Discrepancies`
+                : "Your New Context Sheet, 3 Goals, 3 Friction Points & Doorways"}
+            </h3>
+            <p className="mt-1 text-xs text-zinc-300">
+              💳 <strong>Billing Status:</strong> First 30 Days Free ($0 today) · We email you a
+              reminder before renewal (
+              {livingContext
+                ? new Date(livingContext.billingPromise.reminderDateIso).toLocaleDateString()
+                : "Day 27"}
+              ) · <strong>No credit card gathered until the day of billing renewal.</strong>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {livingContext ? (
+              <button
+                type="button"
+                onClick={handleDownloadLivingContextTxt}
+                className="rounded-xl bg-[#00FF41] px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(0,255,65,0.3)] hover:bg-[#39ff14]"
+              >
+                ⬇ Download My Context Sheet &amp; Letter (.txt)
+              </button>
+            ) : null}
+            <Link
+              href="/interview"
+              className="rounded-xl border border-[#00FF41]/40 bg-[#00FF41]/10 px-3.5 py-2 font-mono text-xs font-bold text-[#00FF41] hover:bg-[#00FF41]/20"
+            >
+              {livingContext ? "Edit Interview & Context Sheet →" : "Start Sparky Interview →"}
+            </Link>
+            <Link
+              href="/employment"
+              className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 font-mono text-xs font-bold text-white hover:bg-white/15"
+            >
+              Employment &amp; Resume Upload (Old Resumes OK!) →
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-emerald-500/30 bg-black/40 p-3.5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00FF41]">
+              Your 3 Goals (90-Day Targets)
+            </p>
+            <ol className="mt-1.5 space-y-1 text-xs text-zinc-200">
+              {threeGoalsInput.map((g, i) => (
+                <li key={i}>
+                  <strong className="text-[#00FF41]">{i + 1}.</strong> {g}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-xl border border-amber-500/30 bg-black/40 p-3.5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              Your 3 Friction Points / Obstacles
+            </p>
+            <ol className="mt-1.5 space-y-1 text-xs text-zinc-200">
+              {threeFrictionsInput.map((f, i) => (
+                <li key={i}>
+                  <strong className="text-amber-300">{i + 1}.</strong> {f}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-xl border border-cyan-500/30 bg-black/40 p-3.5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+              Column 3 Discrepancy &amp; Letter Summary
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-200">
+              {livingContext?.discrepancies?.[0]?.whatOfficialRecordShows ||
+                "Public scrape findings compared against your actual disposition & verified progress. Letter ready to send or download."}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Top Banner: AI-Assisted, Human-Owned Charter & 1.0 Mythos Inference Live Bar */}
       <div className="rounded-2xl border border-[#00FF41]/30 bg-[#111811] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

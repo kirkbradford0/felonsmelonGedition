@@ -108,7 +108,10 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthenticated = Boolean(user?.id);
+  const hasMemberSessionCookie = Boolean(
+    request.cookies.get("fm-auth-user-id")?.value?.trim(),
+  );
+  const isAuthenticated = Boolean(user?.id) || hasMemberSessionCookie;
 
   if (isAuthEntryPath(pathname) && isAuthenticated) {
     const destination = resolveAuthDestination({

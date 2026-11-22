@@ -13,6 +13,7 @@ import {
   type UserSessionContext,
 } from "../../../lib/fm-master-flow";
 import { isSupabaseConfigured, signOut } from "../../../lib/supabase";
+import { loadLivingInterviewContext } from "../../../lib/fm-living-interview-context";
 
 function getDisplayName(email: string | undefined) {
   if (!email) return "FM Member";
@@ -67,12 +68,13 @@ export default function AppDashboardPage() {
       if (!active) return;
 
       if (!user) {
-        // Fall back to local/operator preview mode when testing without an active Supabase auth cookie
+        const living = loadLivingInterviewContext();
+        // Fall back to interview context or local/operator preview mode when testing without an active Supabase auth cookie
         setSessionContext(localCtx);
         setDashboardUser({
           id: localCtx.userId || "operator-preview",
-          email: "kirk@felonsmelon.com",
-          displayName: "Kirk Bradford (Operator Preview)",
+          email: living?.deliveryEmail || "kirk@felonsmelon.com",
+          displayName: living?.subjectName || "Kirk Bradford (Operator Preview)",
           emailDomain: "felonsmelon.com",
           createdAt: new Date().toISOString(),
         });
@@ -115,14 +117,6 @@ export default function AppDashboardPage() {
     },
     [],
   );
-
-  if (checking) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0a0f0a]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-[#00FF41]" />
-      </main>
-    );
-  }
 
   return (
     <FMDesktopDashboard
