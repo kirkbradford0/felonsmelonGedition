@@ -39,6 +39,7 @@ type NavItem = { label: string; href: string; active?: boolean };
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/app/dashboard", active: true },
+  { label: "God's Eye Command", href: "/app/gods-eye" },
   { label: "Character Dossier", href: "/app/dossier" },
   { label: "Intake Triage (100)", href: "/start/triage" },
   { label: "$79 Narrative Kit", href: "/kit" },

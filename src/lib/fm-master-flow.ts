@@ -848,11 +848,11 @@ export const DEFAULT_USER_SESSION_CONTEXT: UserSessionContext = {
   isCrisis: false,
   isBadDay: false,
   corruptedStateDetected: false,
-  riskScore: 15,
-  cleanCheckinStreak: 7,
-  fmScore: 82,
-  onboardingComplete: true,
-  consentGranted: true,
+  riskScore: 0,
+  cleanCheckinStreak: 0,
+  fmScore: 0,
+  onboardingComplete: false,
+  consentGranted: false,
 };
 
 export function loadClientSessionContext(

@@ -15,6 +15,8 @@ export type PublicScrapeFinding = {
   sourceTitle: string;
   snippet: string;
   flaggedForTakedown: boolean;
+  statusFlag: "SYNTHETIC_DEMO_PREVIEW" | "CONSENTED_DISCOVERY";
+  isSyntheticDemo: boolean;
 };
 
 export const LIVING_INTERVIEW_STORAGE_KEY = "fm_living_interview_context_v1";
@@ -66,7 +68,7 @@ export type LivingInterviewContextState = {
   membraneFacts: MembraneFact[];
   /** Step 1/2: Net scrape results (Column 2) */
   scrapeCompleted: boolean;
-  scrapeMode: "mock_verified" | "live";
+  scrapeMode: "synthetic_demo_preview" | "consented_discovery" | "mock_verified" | "live";
   scrapeFindings: PublicScrapeFinding[];
   /** Step 2: Official record summary & Column 3 Differences / Discrepancies */
   officialRecordInput: string;
@@ -145,13 +147,12 @@ export function buildBillingPromise(
 }
 
 export function runNetScrapeForContext(
-  subjectName: string,
+  _subjectName: string,
   cityState: string,
   contentToClearInput: string,
   selectedClearTags: string[] = [],
 ): PublicScrapeFinding[] {
-  const cleanName = subjectName.trim() || "Member";
-  const cleanLoc = cityState.trim() || "Utah";
+  const cleanLoc = cityState.trim() || "your region";
   const combinedClear = `${contentToClearInput} ${selectedClearTags.join(" ")}`.toLowerCase();
 
   const wantsMugshot =
@@ -168,29 +169,36 @@ export function runNetScrapeForContext(
     {
       id: "scrape-finding-1",
       sourceType: "mugshot_site",
-      sourceTitle: `PublicBookingIndex.org — ${cleanName} (${cleanLoc})`,
+      sourceTitle: "[DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN] Booking & Arrest Aggregator Pattern",
       snippet: wantsMugshot
-        ? `Indexed booking photo & initial arrest entry for ${cleanName}. Lists original booking charge without final court disposition or completion certificates.`
-        : `Archived booking index entry for ${cleanName} (${cleanLoc}) missing updated disposition context.`,
-      flaggedForTakedown: true,
+        ? `Sample scenario (${cleanLoc}): third-party booking aggregators frequently display initial arrest snapshots without updated disposition or completion context. Enable consented discovery to run a real check.`
+        : `Sample scenario (${cleanLoc}): archived booking aggregators often omit post-disposition context until formally reviewed.`,
+      flaggedForTakedown: false,
+      statusFlag: "SYNTHETIC_DEMO_PREVIEW",
+      isSyntheticDemo: true,
     },
     {
       id: "scrape-finding-2",
       sourceType: "court_docket",
-      sourceTitle: `${cleanLoc} Third-Party Court Mirror — Public Aggregator`,
-      snippet: `Automated scrape of historical docket entry for ${cleanName}. Does not reflect post-disposition compliance, treatment completion, or verified reentry proof.`,
-      flaggedForTakedown: true,
+      sourceTitle: `[DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN] Third-Party Docket Mirror Pattern (${cleanLoc})`,
+      snippet:
+        "Sample scenario: mirror sites often lag behind official court dispositions, expungement orders, or verified reentry proof. No live public search was executed here.",
+      flaggedForTakedown: false,
+      statusFlag: "SYNTHETIC_DEMO_PREVIEW",
+      isSyntheticDemo: true,
     },
     {
       id: "scrape-finding-3",
       sourceType: wantsNews ? "news_blotter" : "data_broker",
       sourceTitle: wantsNews
-        ? `Regional Press Blotter Archive — ${cleanLoc}`
-        : `FastPeopleTrace / Background Broker Listing — ${cleanName}`,
+        ? `[DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN] Local Press Archive Pattern (${cleanLoc})`
+        : "[DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN] Commercial People-Search Broker Pattern",
       snippet: wantsNews
-        ? `Outdated local blotter mention from initial incident date with zero follow-up on resolution or current employment readiness.`
-        : `Commercial people-search profile bundling stale address history with unverified public record flags for ${cleanName}.`,
-      flaggedForTakedown: true,
+        ? "Sample scenario: dated local blotter items remain indexed without follow-up context. Explicit consent is required before running any live public-web check."
+        : "Sample scenario: commercial data brokers often bundle stale address history or unverified flags. This preview uses synthetic examples only.",
+      flaggedForTakedown: false,
+      statusFlag: "SYNTHETIC_DEMO_PREVIEW",
+      isSyntheticDemo: true,
     },
   ];
 }
@@ -418,10 +426,10 @@ export function formatContextSheetDownloadText(state: LivingInterviewContextStat
       (f) => `  - [${f.disposition === "use" ? "SHARE IN STORY" : "KEEP PRIVATE"}] ${f.text}`,
     ),
     "",
-    "[COLUMN 2 — WHAT'S OUT THERE (NET SCRAPE FINDINGS)]",
+    "[COLUMN 2 — WHAT'S OUT THERE (DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN)]",
     ...state.scrapeFindings.map(
       (s) =>
-        `  - [${s.flaggedForTakedown ? "FLAGGED TO CLEAR" : "REVIEWED"}] ${s.sourceTitle}: ${s.snippet}`,
+        `  - [${s.statusFlag || "SYNTHETIC_DEMO_PREVIEW"}] ${s.sourceTitle}: ${s.snippet}`,
     ),
     "",
     "[COLUMN 3 — DIFFERENCES & DISCREPANCIES (RECORD COMPARISON)]",
@@ -487,7 +495,7 @@ export function createInitialLivingInterviewState(): LivingInterviewContextState
     selectedClearTags: [],
     membraneFacts: [],
     scrapeCompleted: false,
-    scrapeMode: "mock_verified",
+    scrapeMode: "synthetic_demo_preview",
     scrapeFindings: initialFindings,
     officialRecordInput: "",
     openCaseFlushed: false,

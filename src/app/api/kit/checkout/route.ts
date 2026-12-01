@@ -15,9 +15,15 @@ export async function POST(request: Request) {
   try {
     const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
     const appUrl = getAppUrl(request.headers.get("origin"));
+    const isProduction = process.env.NODE_ENV === "production";
 
-    // Graceful developer / offline fallback so /kit works end-to-end when Stripe env is not loaded locally
     if (!secretKey) {
+      if (isProduction) {
+        return NextResponse.json(
+          { error: "Stripe checkout is unavailable because STRIPE_SECRET_KEY is not configured." },
+          { status: 503 },
+        );
+      }
       return NextResponse.json({
         url: `${appUrl}/kit/bundle?mode=direct_preview`,
         mode: "direct_preview",
@@ -62,15 +68,22 @@ export async function POST(request: Request) {
       cancel_url: `${appUrl}/kit?checkout=canceled`,
     });
 
+    if (!session.url) {
+      return NextResponse.json(
+        { error: "Stripe checkout did not return a session redirect URL." },
+        { status: 502 },
+      );
+    }
+
     return NextResponse.json({
-      url: session.url ?? `${appUrl}/kit/bundle?mode=direct_preview`,
+      url: session.url,
       sessionId: session.id,
     });
-  } catch {
-    const appUrl = getAppUrl(request.headers.get("origin"));
-    return NextResponse.json({
-      url: `${appUrl}/kit/bundle?mode=direct_preview`,
-      mode: "direct_preview_fallback",
-    });
+  } catch (error) {
+    console.error("[kit/checkout] Checkout session creation failed:", error instanceof Error ? error.message : "unknown_error");
+    return NextResponse.json(
+      { error: "Unable to initialize Stripe Checkout. Please try again or contact support." },
+      { status: 502 },
+    );
   }
 }

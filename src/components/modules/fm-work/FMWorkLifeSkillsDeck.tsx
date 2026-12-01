@@ -356,7 +356,8 @@ export default function FMWorkLifeSkillsDeck() {
                 letterSpacing: "0.08em",
               }}
             >
-              Threat Dial: {threatDial}/10 · Band: {urgencyBand.toUpperCase()}
+              Threat Dial (Self-Reported Support Need): {threatDial}/10 · Band:{" "}
+              {urgencyBand.toUpperCase()}
             </span>
             <label
               style={{
@@ -398,8 +399,9 @@ export default function FMWorkLifeSkillsDeck() {
             style={{ width: "100%", accentColor: "#00FF41" }}
           />
           <div style={{ fontSize: 11, color: "#9aab9a", marginTop: 6 }}>
-            Slide Threat Dial to 8+ (or toggle Quarantine) to trigger the 90-Second
-            High-Gravity Grounding Interrupt.
+            Self-reported check-in for how much grounding and support you want right now
+            (0–10, never a criminal-risk or relapse prediction). Slide to 8+ (or toggle
+            Quarantine) for the 90-Second Grounding Interrupt.
           </div>
         </div>
       </div>

@@ -28,7 +28,11 @@ test("Step 1 & 2: Net scrape populates Column 2 findings and Column 3 discrepanc
   );
   assert.equal(findings.length, 3);
   assert.equal(findings[0].sourceType, "mugshot_site");
-  assert.equal(findings[0].flaggedForTakedown, true);
+  assert.equal(findings[0].flaggedForTakedown, false);
+  assert.equal(findings[0].statusFlag, "SYNTHETIC_DEMO_PREVIEW");
+  assert.equal(findings[0].isSyntheticDemo, true);
+  assert.doesNotMatch(findings[0].sourceTitle, /Marcus Vance/i);
+  assert.match(findings[0].sourceTitle, /DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN/);
 
   const discrepancies = living.computeColumnThreeDiscrepancies({
     subjectName: "Marcus Vance",
@@ -75,7 +79,7 @@ test("Step 3, 4, 5: Living interview state computes 3 goals, 3 frictions, letter
   const sheet = living.formatContextSheetDownloadText(updated);
   assert.match(sheet, /YOUR 3 GOALS/);
   assert.match(sheet, /YOUR 3 FRICTION POINTS/);
-  assert.match(sheet, /WHAT'S OUT THERE \(NET SCRAPE FINDINGS\)/);
+  assert.match(sheet, /DEMO EXAMPLE ONLY — NO PUBLIC SEARCH RUN/);
   assert.match(sheet, /DIFFERENCES & DISCREPANCIES/);
   assert.match(sheet, /Credit Card Gathered Today: NO/);
 });

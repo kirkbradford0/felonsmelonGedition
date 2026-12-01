@@ -51,7 +51,7 @@ const PUBLIC_PATHS = [
 ] as const;
 
 const PORTAL_PROTECTED_PREFIXES = ["/portal/developer", "/portal/state"] as const;
-const DEVELOPER_ONLY_PREFIXES = ["/ops", "/admin"] as const;
+const DEVELOPER_ONLY_PREFIXES = ["/ops", "/admin", "/inference-test"] as const;
 
 const AUTH_ENTRY_PATHS = ["/login", "/signup"] as const;
 

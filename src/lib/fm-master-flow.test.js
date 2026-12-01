@@ -25,6 +25,7 @@ function loadTypeScriptModule(relativePath) {
 }
 
 const {
+  DEFAULT_USER_SESSION_CONTEXT,
   resolveNextUserFlow,
   TRIAGE_CATEGORIES,
   TRIAGE_NEEDS_CATALOG,
@@ -181,4 +182,16 @@ test("8. Intensive 6hr split (8-11 & 12-3), IOP templates, and User Operating Mo
       "mental_health_recovery",
     ),
   );
+});
+
+test("9. DEFAULT_USER_SESSION_CONTEXT fails closed and routes to /auth/consent before onboarding", () => {
+  assert.equal(DEFAULT_USER_SESSION_CONTEXT.riskScore, 0);
+  assert.equal(DEFAULT_USER_SESSION_CONTEXT.cleanCheckinStreak, 0);
+  assert.equal(DEFAULT_USER_SESSION_CONTEXT.fmScore, 0);
+  assert.equal(DEFAULT_USER_SESSION_CONTEXT.onboardingComplete, false);
+  assert.equal(DEFAULT_USER_SESSION_CONTEXT.consentGranted, false);
+
+  const flow = resolveNextUserFlow(DEFAULT_USER_SESSION_CONTEXT);
+  assert.equal(flow.targetState, "CONSENT_GATE");
+  assert.equal(flow.route, "/auth/consent");
 });

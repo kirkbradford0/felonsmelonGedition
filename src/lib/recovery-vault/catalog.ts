@@ -8,15 +8,15 @@ import type {
 export const RECOVERY_WORKSHEETS: RecoveryWorksheet[] = [
   {
     id: "ws-threat-dial",
-    title: "Threat Dial Recalibration",
+    title: "Threat Dial Recalibration (Self-Reported Support Scale)",
     category: "reentry",
     priceCents: 700,
     packId: "pack-prison-translation",
     printMinutes: 12,
-    summary: "Translate survival-level alertness into outside-world signal checks.",
+    summary: "Self-check your nervous system and identify how much grounding and support you need right now (0-10).",
     prompts: [
-      "What triggered the dial today?",
-      "What was the real risk level (0-10)?",
+      "What external signal or stressor spiked your nervous system?",
+      "On a self-reported 0-10 support scale, how much grounding do you need right now?",
       "What action lowered pressure without giving up safety?",
     ],
     tags: ["hypervigilance", "reentry", "de-escalation"],

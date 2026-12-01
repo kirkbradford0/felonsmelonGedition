@@ -19,6 +19,7 @@ import {
   type LivingInterviewContextState,
 } from "@/lib/fm-living-interview-context";
 import { applyDeploySessionCookies } from "@/lib/fm-consent";
+import { saveClientSessionContextPatch } from "@/lib/fm-master-flow";
 import { isSupabaseConfigured, signUpWithEmail } from "@/lib/supabase";
 
 export const GATE_A_DRAFT_KEY = "fm-gate-a-draft-v1";
@@ -138,10 +139,16 @@ export default function PreAuthInterviewFlow() {
       },
       now,
     );
+    const demoUserId = `fm-member-${Date.now()}`;
     saveLivingInterviewContext(next);
     setState(next);
-    applyDeploySessionCookies(`fm-member-${Date.now()}`);
-    triggerWoosh("letter", "Full Demo Context Sheet, Net Scrape & Discrepancies Loaded!");
+    applyDeploySessionCookies(demoUserId);
+    saveClientSessionContextPatch({
+      userId: demoUserId,
+      consentGranted: true,
+      onboardingComplete: true,
+    });
+    triggerWoosh("letter", "Full Demo Context Sheet & Synthetic Discovery Preview Loaded!");
     setStep(6);
   }
 
@@ -201,8 +208,13 @@ export default function PreAuthInterviewFlow() {
     const cleanEmail = state.deliveryEmail.trim() || "member@felonsmelon.local";
     const sessionUserId = `fm-member-${cleanEmail.replace(/[^a-z0-9]/gi, "-").toLowerCase()}`;
 
-    // Always set deploy session cookies so the user can enter /app/dashboard and /dashboard immediately
+    // Always set deploy session cookies & master flow consent/onboarding flags so user can enter /app/gods-eye and /app/dashboard
     applyDeploySessionCookies(sessionUserId);
+    saveClientSessionContextPatch({
+      userId: sessionUserId,
+      consentGranted: true,
+      onboardingComplete: true,
+    });
 
     if (isSupabaseConfigured() && state.deliveryEmail.trim() && password.trim().length >= 8) {
       try {
@@ -1247,19 +1259,23 @@ export default function PreAuthInterviewFlow() {
                     <button
                       type="button"
                       onClick={() => {
-                        applyDeploySessionCookies(
-                          `fm-member-${(state.deliveryEmail || "pilot").replace(/[^a-z0-9]/gi, "-")}`,
-                        );
-                        router.push("/app/dashboard");
+                        const memberId = `fm-member-${(state.deliveryEmail || "pilot").replace(/[^a-z0-9]/gi, "-")}`;
+                        applyDeploySessionCookies(memberId);
+                        saveClientSessionContextPatch({
+                          userId: memberId,
+                          consentGranted: true,
+                          onboardingComplete: true,
+                        });
+                        router.push("/app/gods-eye?init=1");
                       }}
-                      className="flex flex-col justify-between rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/10 p-4 text-left hover:bg-[#39FF14]/20"
+                      className="flex flex-col justify-between rounded-2xl border border-[#f97316]/60 bg-[#f97316]/15 p-4 text-left hover:bg-[#f97316]/25"
                     >
                       <div>
-                        <span className="font-mono text-[10px] font-bold uppercase text-[#39FF14]">
-                          Doorway 2 · Main Cockpit
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#fb923c]">
+                          Doorway 2 · God&apos;s Eye Command Center
                         </span>
                         <h4 className="mt-1 text-base font-extrabold text-white">
-                          Open 3-Column Dashboard
+                          Launch God&apos;s Eye Territory Map
                         </h4>
                         <p className="mt-1 text-xs text-zinc-300">
                           Enter your full dashboard pre-loaded with your 3 goals, 3 friction points,
@@ -1365,16 +1381,16 @@ export default function PreAuthInterviewFlow() {
                 </p>
               </div>
 
-              {/* Column 2: What's Out There (Net Scrape) */}
+              {/* Column 2: What's Out There (Synthetic Preview Unless Consented) */}
               <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                  Col 2 · What&apos;s Out There (Scrape)
+                  Col 2 · Demo Example Only (No Public Search Run)
                 </p>
                 <ul className="mt-1.5 space-y-1.5 text-[11px] text-zinc-200">
                   {state.scrapeFindings.slice(0, 3).map((s) => (
                     <li key={s.id} className="leading-snug">
                       <span className="font-bold text-amber-200">
-                        [{s.flaggedForTakedown ? "CLEAR" : "OK"}]
+                        [{s.isSyntheticDemo ? "DEMO EXAMPLE" : s.flaggedForTakedown ? "CLEAR" : "OK"}]
                       </span>{" "}
                       {s.sourceTitle}
                     </li>

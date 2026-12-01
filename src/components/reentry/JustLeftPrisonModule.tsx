@@ -476,7 +476,7 @@ export default function JustLeftPrisonModule() {
         </SectionCard>
 
         <SectionCard
-          description="The goal is not to ignore danger. The goal is to stop living at orange all day."
+          description="Self-reported nervous-system check-in (0-10): calibrate how much grounding and support you need right now — never a risk score."
           eyebrow="Threat dial"
           id="threat-dial"
           title="Threat Dial"

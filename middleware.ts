@@ -23,6 +23,7 @@ const PROTECTED_PREFIXES = [
   "/trusted-contact",
   "/partners",
   "/settings",
+  "/inference-test",
 ];
 
 const PUBLIC_PATHS = [
@@ -34,7 +35,6 @@ const PUBLIC_PATHS = [
   "/consent",
   "/auth/consent",
   "/start/triage",
-  "/inference-test",
   "/kit",
   "/api/kit",
   "/manifesto",
