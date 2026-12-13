@@ -47,7 +47,7 @@ test("Phase 1.5 (1): runNetScrapeForContext outputs explicit SYNTHETIC_DEMO_PREV
 });
 
 test("Phase 1.5 (2): /kit/bundle gate verifies Stripe checkout & /kit copy is honest", async () => {
-  const { verifyKitAccess } = loadTs("src/app/api/kit/verify/route.ts");
+  const { verifyKitAccess } = loadTs("src/lib/kit/verify.ts");
 
   const deniedProd = await verifyKitAccess({
     sessionId: "",

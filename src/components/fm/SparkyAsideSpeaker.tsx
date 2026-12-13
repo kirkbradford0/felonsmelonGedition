@@ -25,9 +25,13 @@ export default function SparkyAsideSpeaker() {
   const [lineIndex, setLineIndex] = useState(0);
   const [contextualIndex, setContextualIndex] = useState(0);
   const [visible, setVisible] = useState(true);
-  const [line, setLine] = useState<SparkyAsideLine>(() => pickRandomSparkyAsideLine());
+  const [line, setLine] = useState<SparkyAsideLine>(() => pickSparkyAsideLine(0));
   const contextualLinesRef = useRef<SparkyAsideLine[]>([]);
   const rotationCountRef = useRef(0);
+
+  useEffect(() => {
+    setLine(pickRandomSparkyAsideLine());
+  }, []);
 
   useEffect(() => {
     let active = true;
