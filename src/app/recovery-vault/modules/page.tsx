@@ -4,8 +4,8 @@ import RecoveryVaultShell from "../../../components/recovery-vault/RecoveryVault
 export default function RecoveryVaultModulesPage() {
   return (
     <RecoveryVaultShell
-      title="Guided Module System"
-      description="Structured lessons, reflection checkpoints, worksheet integration, streaks, and continue-where-you-left-off progress tracking."
+      title="Double-Barrel Choice & Mission Psychology"
+      description="Compare automatic reflexes against mission-aligned alternatives side by side, exercise personal agency, and bank scrubbed proof receipts."
     >
       <RecoveryVaultModules />
     </RecoveryVaultShell>

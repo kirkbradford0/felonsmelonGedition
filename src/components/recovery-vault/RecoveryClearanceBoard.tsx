@@ -125,22 +125,30 @@ export default function RecoveryClearanceBoard({ compact = false }: { compact?: 
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            downloadProofText(
-              "felons-melon-clearance-proof.txt",
-              formatClearanceProofExport(ledger),
-            );
-            setBanner({
-              tone: "emerald",
-              text: "Exported user-controlled proof ledger (recovery_core_private excluded).",
-            });
-          }}
-          className="shrink-0 rounded-xl bg-[#f59e0b] px-3.5 py-2 font-mono text-xs font-bold text-slate-950 hover:brightness-110"
-        >
-          Export Proof Ledger ↓
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/recovery-vault/modules"
+            className="shrink-0 rounded-xl border border-[#2a3b55] bg-[#131d2d] px-3 py-2 font-mono text-xs font-bold text-white hover:border-[#f59e0b]"
+          >
+            Double-Barrel Chain →
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              downloadProofText(
+                "felons-melon-clearance-proof.txt",
+                formatClearanceProofExport(ledger),
+              );
+              setBanner({
+                tone: "emerald",
+                text: "Exported user-controlled proof ledger (recovery_core_private excluded).",
+              });
+            }}
+            className="shrink-0 rounded-xl bg-[#f59e0b] px-3.5 py-2 font-mono text-xs font-bold text-slate-950 hover:brightness-110"
+          >
+            Export Proof Ledger ↓
+          </button>
+        </div>
       </div>
 
       {/* Ephemeral "How Hot Are You?" Legal Heat Radar */}

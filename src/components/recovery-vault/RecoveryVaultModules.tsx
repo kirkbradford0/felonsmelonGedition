@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { RECOVERY_MODULES } from "../../lib/recovery-vault/catalog";
 import type { RecoveryModule } from "../../lib/recovery-vault/types";
 import { getRecoveryVaultAuthHeaders } from "../../lib/recovery-vault/client-api";
 import { FMMetaPill, FMPanel, FMPanelHeader } from "../fm/FMProductPrimitives";
+import DoubleBarrelBehaviorChain from "./DoubleBarrelBehaviorChain";
 
 type ModuleProgressRow = {
   module_id: string;
@@ -152,22 +155,66 @@ export default function RecoveryVaultModules() {
 
   if (state === "loading") {
     return (
-      <FMPanel className="grid min-h-[260px] place-items-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
-      </FMPanel>
+      <div className="grid gap-6">
+        <DoubleBarrelBehaviorChain />
+        <FMPanel className="grid min-h-[160px] place-items-center p-6">
+          <div className="flex items-center gap-3 text-xs text-slate-400">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
+            <span>Checking optional cloud module progress sync...</span>
+          </div>
+        </FMPanel>
+      </div>
     );
   }
 
   if (state === "error") {
     return (
-      <FMPanel className="p-6">
-        <p className="text-red-200">{error}</p>
-      </FMPanel>
+      <div className="grid gap-6">
+        <DoubleBarrelBehaviorChain />
+
+        <FMPanel className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-white">
+                Local Double-Barrel Psychology Studio active on this device
+              </p>
+              <p className="mt-1 text-xs text-slate-300">
+                Sign in anytime to save lesson reflections and streaks to your cloud account.
+              </p>
+            </div>
+            <Link
+              href="/login?next=%2Frecovery-vault%2Fmodules"
+              className="rounded-lg bg-amber-300 px-3.5 py-2 text-xs font-black uppercase tracking-wider text-black"
+            >
+              Sign in to Sync Lessons →
+            </Link>
+          </div>
+        </FMPanel>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {RECOVERY_MODULES.map((mod) => (
+            <FMPanel className="p-4" key={mod.id}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
+                  {mod.track}
+                </span>
+                <FMMetaPill tone="teal">{mod.lessons.length} lessons</FMMetaPill>
+              </div>
+              <p className="mt-2 text-base font-black text-white">{mod.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">{mod.summary}</p>
+              <p className="mt-2 text-[11px] font-semibold text-emerald-300">
+                Milestone: {mod.milestone}
+              </p>
+            </FMPanel>
+          ))}
+        </div>
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
+      <DoubleBarrelBehaviorChain />
       <div className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <FMPanel>
           <FMPanelHeader
