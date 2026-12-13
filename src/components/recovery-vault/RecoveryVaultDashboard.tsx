@@ -7,6 +7,7 @@ import { getRecoveryVaultAuthHeaders } from "../../lib/recovery-vault/client-api
 import type { RecoveryVaultDashboardData } from "../../lib/recovery-vault/types";
 import { getNextWeeklySessionIso } from "../../lib/recovery-vault/schedule";
 import { FMMetaPill, FMPanel, FMPanelHeader } from "../fm/FMProductPrimitives";
+import RecoveryClearanceBoard from "./RecoveryClearanceBoard";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -16,6 +17,43 @@ const METRICS = [
   { key: "upcomingGroups", label: "Groups Joined" },
   { key: "streakDays", label: "Structure Streak" },
 ] as const;
+
+function VaultQuickNavCards() {
+  return (
+    <div className="grid gap-4 xl:grid-cols-3">
+      <FMPanel className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Worksheet Store</p>
+        <p className="mt-2 text-lg font-black text-white">Printable + digital workbook system</p>
+        <p className="mt-2 text-sm text-slate-300">
+          {WORKSHEET_PACKS.length} packs available with structured reflection prompts and PDF export.
+        </p>
+        <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/worksheets">
+          Open worksheets
+        </Link>
+      </FMPanel>
+      <FMPanel className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Guided Modules</p>
+        <p className="mt-2 text-lg font-black text-white">Continue where you left off</p>
+        <p className="mt-2 text-sm text-slate-300">
+          {RECOVERY_MODULES.length} modules with lesson progression, worksheet links, and milestone tracking.
+        </p>
+        <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/modules">
+          Open modules
+        </Link>
+      </FMPanel>
+      <FMPanel className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">AI Process Groups</p>
+        <p className="mt-2 text-lg font-black text-white">Weekly structured sessions</p>
+        <p className="mt-2 text-sm text-slate-300">
+          {PROCESS_GROUP_ROOMS.length} topic rooms with facilitator guidance and group check-ins.
+        </p>
+        <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/groups">
+          Open groups
+        </Link>
+      </FMPanel>
+    </div>
+  );
+}
 
 export default function RecoveryVaultDashboard() {
   const [state, setState] = useState<LoadState>("loading");
@@ -91,31 +129,61 @@ export default function RecoveryVaultDashboard() {
 
   if (state === "loading") {
     return (
-      <FMPanel className="grid min-h-[280px] place-items-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
-      </FMPanel>
+      <div className="grid gap-6">
+        <RecoveryClearanceBoard />
+        <FMPanel className="grid min-h-[160px] place-items-center p-6">
+          <div className="flex items-center gap-3 text-xs text-slate-400">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-amber-300 border-t-transparent" />
+            <span>Checking optional cloud worksheet &amp; process-group sync...</span>
+          </div>
+        </FMPanel>
+      </div>
     );
   }
 
   if (state === "error" || !dashboard) {
     return (
-      <FMPanel className="p-6">
-        <p className="text-lg font-black text-red-200">{error || "Could not load dashboard."}</p>
-        <button
-          className="mt-4 rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold"
-          onClick={() => {
-            void loadDashboard();
-          }}
-          type="button"
-        >
-          Try again
-        </button>
-      </FMPanel>
+      <div className="grid gap-6">
+        <RecoveryClearanceBoard />
+
+        <FMPanel className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-white">
+                Local proof ledger active on this device
+              </p>
+              <p className="mt-1 text-xs text-slate-300">
+                Sign in anytime to sync Recovery Vault worksheets, guided modules, and weekly process groups across devices.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/login?next=%2Frecovery-vault"
+                className="rounded-lg bg-amber-300 px-3.5 py-2 text-xs font-black uppercase tracking-wider text-black"
+              >
+                Sign in to Sync →
+              </Link>
+              <button
+                className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-slate-200"
+                onClick={() => {
+                  void loadDashboard();
+                }}
+                type="button"
+              >
+                Retry sync
+              </button>
+            </div>
+          </div>
+        </FMPanel>
+
+        <VaultQuickNavCards />
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
+      <RecoveryClearanceBoard />
       <div className="grid gap-4 md:grid-cols-4">
         {METRICS.map((metric) => (
           <FMPanel className="p-4" key={metric.key}>
@@ -203,38 +271,7 @@ export default function RecoveryVaultDashboard() {
         </FMPanel>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <FMPanel className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Worksheet Store</p>
-          <p className="mt-2 text-lg font-black text-white">Printable + digital workbook system</p>
-          <p className="mt-2 text-sm text-slate-300">
-            {WORKSHEET_PACKS.length} packs available with structured reflection prompts and PDF export.
-          </p>
-          <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/worksheets">
-            Open worksheets
-          </Link>
-        </FMPanel>
-        <FMPanel className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Guided Modules</p>
-          <p className="mt-2 text-lg font-black text-white">Continue where you left off</p>
-          <p className="mt-2 text-sm text-slate-300">
-            {RECOVERY_MODULES.length} modules with lesson progression, worksheet links, and milestone tracking.
-          </p>
-          <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/modules">
-            Open modules
-          </Link>
-        </FMPanel>
-        <FMPanel className="p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">AI Process Groups</p>
-          <p className="mt-2 text-lg font-black text-white">Weekly structured sessions</p>
-          <p className="mt-2 text-sm text-slate-300">
-            {PROCESS_GROUP_ROOMS.length} topic rooms with facilitator guidance and group check-ins.
-          </p>
-          <Link className="mt-4 inline-block rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold" href="/recovery-vault/groups">
-            Open groups
-          </Link>
-        </FMPanel>
-      </div>
+      <VaultQuickNavCards />
 
       <FMPanel>
         <FMPanelHeader

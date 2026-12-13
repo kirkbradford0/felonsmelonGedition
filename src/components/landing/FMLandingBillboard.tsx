@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import SparkyMascot from "./SparkyMascot";
 import FMTranslator from "./FMTranslator";
+import GodsEyeLandingPreview from "./GodsEyeLandingPreview";
 
 const DAILY_TOOLS = [
   {
@@ -200,6 +201,14 @@ export default function FMLandingBillboard() {
             </div>
           </div>
         </header>
+
+        <section
+          id="fm-story"
+          aria-label="Felons Melon God's Eye Preview"
+          className="scroll-mt-24"
+        >
+          <GodsEyeLandingPreview />
+        </section>
 
         <section aria-labelledby="tools-heading">
           <div className="mb-4 flex items-end justify-between gap-4">

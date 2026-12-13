@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import ThreeColumnMembraneDashboard from "@/components/dashboard/ThreeColumnMembraneDashboard";
 import TreatmentScheduleJuggler from "@/components/dashboard/TreatmentScheduleJuggler";
 import LifeMapCard from "@/components/dashboard/life-map/LifeMapCard";
+import RecoveryClearanceBoard from "@/components/recovery-vault/RecoveryClearanceBoard";
 import ContextReviewGate from "@/components/gods-eye/ContextReviewGate";
 import GodsEyeInitSequence from "@/components/gods-eye/GodsEyeInitSequence";
 import LifeBalanceRadar from "@/components/gods-eye/LifeBalanceRadar";
@@ -652,17 +653,20 @@ export default function GodsEyeCommandCenter() {
         )}
 
         {activeTab === "schedule" && (
-          <div className="rounded-2xl border border-slate-800 bg-[#101824] p-4 sm:p-6">
-            <TreatmentScheduleJuggler
-              onModeOrAttendanceChange={(patch) => {
-                if (patch.userMode) {
-                  handleModeSwitch(patch.userMode);
-                }
-                emitTelemetry("gods_eye_schedule_updated", {
-                  attendanceLogged: Boolean(patch.attendanceLogged),
-                });
-              }}
-            />
+          <div className="space-y-6">
+            <RecoveryClearanceBoard compact />
+            <div className="rounded-2xl border border-slate-800 bg-[#101824] p-4 sm:p-6">
+              <TreatmentScheduleJuggler
+                onModeOrAttendanceChange={(patch) => {
+                  if (patch.userMode) {
+                    handleModeSwitch(patch.userMode);
+                  }
+                  emitTelemetry("gods_eye_schedule_updated", {
+                    attendanceLogged: Boolean(patch.attendanceLogged),
+                  });
+                }}
+              />
+            </div>
           </div>
         )}
 

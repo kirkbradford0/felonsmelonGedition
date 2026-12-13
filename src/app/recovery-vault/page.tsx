@@ -4,8 +4,8 @@ import RecoveryVaultShell from "../../components/recovery-vault/RecoveryVaultShe
 export default function RecoveryVaultHomePage() {
   return (
     <RecoveryVaultShell
-      title="Recovery is a process. Structure helps."
-      description="FM Recovery Vault combines printable worksheets, guided modules, and AI-led weekly process groups into one structured rebuild system."
+      title="Own your recovery. Bank every clean proof step."
+      description="Turn clean passes, supervision check-ins, and job targets into verified progress — plus printable worksheets, modules, and weekly process groups."
     >
       <RecoveryVaultDashboard />
     </RecoveryVaultShell>
