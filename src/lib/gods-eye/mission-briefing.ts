@@ -56,7 +56,9 @@ export function buildSparkyMissionBriefing(
 
   const briefingParagraph = modeConfig.simplifiedGroundingOnly
     ? "You activated low-clutter Grounding Mode. Your streak and records are untouched. Pick one steady step below or open immediate support."
-    : `You've identified ${topGoalsText} as your priorities in ${snapshot.regionLabel}. I've organized your verified tools and nearby directories around what you confirmed. Here's where we can start today.`;
+    : snapshot.missionStatement.trim()
+      ? `Your mission: "${snapshot.missionStatement.trim()}". I've organized your tools, recovery support, and next moves in ${snapshot.regionLabel} around moving that mission forward today.`
+      : `You've identified ${topGoalsText} as your priorities in ${snapshot.regionLabel}. I've organized your verified tools and nearby directories around what you confirmed. Here's where we can start today.`;
 
   const nextMoves: NextBestMoveItem[] = [];
 

@@ -12,10 +12,12 @@ import LifeBalanceRadar from "@/components/gods-eye/LifeBalanceRadar";
 import PersonalTerritoryCanvas from "@/components/gods-eye/PersonalTerritoryCanvas";
 import { buildFMDashboardLifeMapZones } from "@/lib/fm-life-map-derivation";
 import {
+  buildApprovedEvidenceLinesFromClearance,
   formatContextSheetDownloadText,
   loadLivingInterviewContext,
   type LivingInterviewContextState,
 } from "@/lib/fm-living-interview-context";
+import { loadClearanceLedgerState } from "@/lib/recovery-vault/clearance-ledger";
 import {
   loadClientSessionContext,
   saveClientSessionContextPatch,
@@ -72,6 +74,7 @@ export default function GodsEyeCommandCenter() {
     extractContextFromLivingInterview(null, loadClientSessionContext()),
   );
   const [dbRows, setDbRows] = useState<UtahReentryResourceRow[]>([]);
+  const [approvedEvidenceLines, setApprovedEvidenceLines] = useState<string[]>([]);
   const [showInit, setShowInit] = useState(false);
   const [activeTab, setActiveTab] = useState<CommandPanelTab>("overview");
   const [activeLayers, setActiveLayers] = useState<TerritoryLayerId[]>(ALL_LAYERS);
@@ -107,6 +110,9 @@ export default function GodsEyeCommandCenter() {
     const livingCtx = loadLivingInterviewContext();
     const masterCtx = loadClientSessionContext();
     setLiving(livingCtx);
+    setApprovedEvidenceLines(
+      buildApprovedEvidenceLinesFromClearance(loadClearanceLedgerState().entries),
+    );
 
     let hydrated = extractContextFromLivingInterview(livingCtx, masterCtx);
     try {
@@ -326,26 +332,37 @@ export default function GodsEyeCommandCenter() {
   }
 
   function handleExportContextSheet() {
+    const freshEvidence = buildApprovedEvidenceLinesFromClearance(
+      loadClearanceLedgerState().entries,
+    );
+    setApprovedEvidenceLines(freshEvidence);
+
     if (living) {
-      const text = formatContextSheetDownloadText(living);
+      const text = formatContextSheetDownloadText(living, freshEvidence);
       downloadContextText("felons-melon-gods-eye-context.txt", text);
     } else {
       const summary = [
-        "FELONS MELON — GOD'S EYE CONTEXT EXPORT",
+        "FELONS MELON — GOD'S EYE MISSION CONTEXT EXPORT",
         `Member: ${snapshot.subjectDisplayName}`,
         `Region: ${snapshot.regionLabel}`,
+        `Mission: ${snapshot.missionStatement || "(Not set yet)"}`,
         `Mode: ${briefing.modeConfig.label}`,
-        `Goals: ${snapshot.goals.join(" | ") || "None saved"}`,
+        `Milestones: ${snapshot.goals.join(" | ") || "None saved"}`,
         `Obstacles: ${snapshot.obstacles.join(" | ") || "None saved"}`,
+        ...(freshEvidence.length > 0
+          ? ["", "Documented Mission Evidence:", ...freshEvidence.map((l) => `  - ${l}`)]
+          : []),
       ].join("\n");
       downloadContextText("felons-melon-gods-eye-context.txt", summary);
     }
     emitTelemetry("gods_eye_export_triggered", { format: "txt" });
-    setStatusBanner("Downloaded personal context sheet to your device.");
+    setStatusBanner("Downloaded mission context & proof sheet to your device.");
   }
 
   const missionSummaryLine =
-    snapshot.goals[0] || `${snapshot.subjectDisplayName} · ${snapshot.regionLabel}`;
+    snapshot.missionStatement?.trim() ||
+    snapshot.goals[0] ||
+    `${snapshot.subjectDisplayName} · ${snapshot.regionLabel}`;
 
   return (
     <main className="min-h-screen bg-[#070b12] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
@@ -429,20 +446,25 @@ export default function GodsEyeCommandCenter() {
           <nav className="mt-4 flex flex-wrap gap-2 border-t border-slate-800/80 pt-3 font-mono text-xs">
             {(
               [
-                { id: "overview", label: "01 · Mission & Territory" },
+                { id: "overview", label: "01 · Mission Control" },
                 {
                   id: "review",
-                  label: `02 · Context Review (${briefing.counts.pendingReviewFacts} pending)`,
+                  label: `02 · Mission Review (${briefing.counts.pendingReviewFacts} pending)`,
                 },
-                { id: "balance", label: "03 · Balance Radar & Life Map" },
-                { id: "schedule", label: "04 · Treatment Schedule" },
-                { id: "narrative", label: "05 · My Narrative & Membrane" },
+                { id: "balance", label: "03 · Mission Balance & Life Map" },
+                { id: "schedule", label: "04 · Mission Plan & Evidence" },
+                { id: "narrative", label: "05 · Mission Story & Membrane" },
               ] as Array<{ id: CommandPanelTab; label: string }>
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setApprovedEvidenceLines(
+                    buildApprovedEvidenceLinesFromClearance(loadClearanceLedgerState().entries),
+                  );
+                }}
                 className={`rounded-lg px-3 py-1.5 font-bold transition ${
                   activeTab === tab.id
                     ? "bg-white text-slate-950"
@@ -696,6 +718,21 @@ export default function GodsEyeCommandCenter() {
                 </Link>
               </div>
             </div>
+            {approvedEvidenceLines.length > 0 && (
+              <div className="rounded-2xl border border-emerald-500/35 bg-[#0b1518] p-4">
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  Approved Mission Evidence Auto-Attached ({approvedEvidenceLines.length})
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Export-eligible entries from your Proof &amp; Clearance Ledger feed straight into your Mission Story (private recovery_core entries stay excluded).
+                </p>
+                <ul className="mt-2.5 space-y-1.5 font-mono text-[11px] text-slate-200">
+                  {approvedEvidenceLines.map((line) => (
+                    <li key={line}>• {line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <ThreeColumnMembraneDashboard />
           </div>
         )}

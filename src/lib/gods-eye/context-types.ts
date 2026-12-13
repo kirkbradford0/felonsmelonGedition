@@ -78,6 +78,7 @@ export interface GodsEyeContextSnapshot {
   storageMode: "supabase_rls" | "local_pilot_fallback";
   subjectDisplayName: string;
   regionLabel: string;
+  missionStatement: string;
   operatingMode: UserOperatingMode | "grounding_crisis";
   supportNeedLevel: number; // 0-10 self-reported support & grounding dial
   isCrisis: boolean;
@@ -230,6 +231,29 @@ export function extractContextFromLivingInterview(
   const subjectDisplayName =
     living?.subjectName?.trim() || living?.rowdyMelonHandle?.trim() || "Member";
   const regionLabel = living?.cityState?.trim() || "Utah";
+  const rawMission = living?.missionStatement?.trim() || "";
+  let missionStatement = rawMission;
+  if (rawMission) {
+    const missionUrgency = detectImmediateAttorneyUrgency(rawMission);
+    if (missionUrgency.requiresImmediateAttorney) {
+      openCaseFlushed = true;
+      openCaseNotice = missionUrgency.attorneyDirective;
+      missionStatement = "";
+    } else {
+      const missionFact = makeFact({
+        id: "fact-mission-primary",
+        factKey: "mission.primary",
+        category: "goal",
+        label: missionStatement,
+        provenance: "self_reported",
+        confirmationStatus: "user_confirmed",
+        confidence: 1,
+        privacyScope: "general_reentry",
+        nowIso,
+      });
+      if (missionFact) facts.push(missionFact);
+    }
+  }
 
   if (living?.cityState?.trim()) {
     const locFact = makeFact({
@@ -361,6 +385,7 @@ export function extractContextFromLivingInterview(
     storageMode: options?.storageMode ?? "local_pilot_fallback",
     subjectDisplayName,
     regionLabel,
+    missionStatement,
     operatingMode: masterCtx.isCrisis || masterCtx.isBadDay ? "grounding_crisis" : (masterCtx.userMode ?? "intensive_day_treatment"),
     supportNeedLevel: clamp0to100(((masterCtx.riskScore ?? 0) * 10)) / 10,
     isCrisis: masterCtx.isCrisis,
@@ -369,7 +394,9 @@ export function extractContextFromLivingInterview(
     consentGranted: Boolean(masterCtx.consentGranted || living?.completed),
     consents,
     facts,
-    goals: facts.filter((f) => f.category === "goal").map((f) => f.label),
+    goals: facts
+      .filter((f) => f.category === "goal" && f.factKey !== "mission.primary")
+      .map((f) => f.label),
     obstacles: facts.filter((f) => f.category === "obstacle").map((f) => f.label),
     radar,
     openCaseFlushed,

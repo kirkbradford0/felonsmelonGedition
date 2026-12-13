@@ -62,6 +62,8 @@ export type LivingInterviewContextState = {
   subjectName: string;
   cityState: string;
   rowdyMelonHandle: string;
+  /** Opening Mission Anchor ("If everything works, what does your life look like?") */
+  missionStatement: string;
   /** Step 1: First question — what content (if any) they want cleared or kept private */
   contentToClearInput: string;
   selectedClearTags: string[];
@@ -92,6 +94,130 @@ export type LivingInterviewContextState = {
   /** Optional uploaded resume from the Employment Doorway */
   resume: LivingResumeRecord | null;
 };
+
+export const MISSION_PROMPT_STARTERS = [
+  "I want to be the father my daughter deserves.",
+  "I want to own a construction company.",
+  "I want to get my nursing license back.",
+  "I want to sleep somewhere safe tonight.",
+] as const;
+
+export function extractMissionGoalsAndBlockers(missionStatement: string): {
+  inferredGoals: string[];
+  inferredObstacles: string[];
+  openCaseFlushed: boolean;
+  openCaseNotice: string | null;
+} {
+  const clean = missionStatement.trim();
+  if (!clean) {
+    return {
+      inferredGoals: [],
+      inferredObstacles: [],
+      openCaseFlushed: false,
+      openCaseNotice: null,
+    };
+  }
+
+  const urgency = detectImmediateAttorneyUrgency(clean);
+  if (urgency.requiresImmediateAttorney) {
+    return {
+      inferredGoals: [],
+      inferredObstacles: [],
+      openCaseFlushed: true,
+      openCaseNotice: urgency.attorneyDirective,
+    };
+  }
+
+  const lower = clean.toLowerCase();
+  const goals: string[] = [];
+  const obstacles: string[] = [];
+
+  if (/\b(father|dad|mom|mother|daughter|son|kid|kids|child|family|parent|custody)\b/.test(lower)) {
+    goals.push(
+      "Maintain steady income & reliable housing to show up consistently for family",
+      "Document verified compliance & clean milestones for custody / family trust",
+    );
+    obstacles.push(
+      "Rebuilding consistent parenting schedule alongside supervision or work hours",
+      "Explaining past record gap without shame in family or court settings",
+    );
+  }
+
+  if (/\b(construction|company|business|contractor|trade|diesel|mechanic|shop|truck|cdl)\b/.test(lower)) {
+    goals.push(
+      "Secure steady trade income or subcontracting lane to capitalize equipment",
+      "Separate background context from demonstrated craftsmanship and crew reliability",
+    );
+    obstacles.push(
+      "Bonding, commercial insurance, or licensing checks triggered by prior record",
+      "Upfront startup capital and organizing clean work history",
+    );
+  }
+
+  if (/\b(nurse|nursing|license|credential|board|medical|reinstat|certificate|degree)\b/.test(lower)) {
+    goals.push(
+      "Compile board-ready proof of treatment completion, clean passes, and stability",
+      "Establish transitional steady income while credential petition moves forward",
+    );
+    obstacles.push(
+      "Professional licensing board review timelines and character-and-fitness disclosures",
+      "Documenting rehabilitation clearly without oversharing private clinical notes",
+    );
+  }
+
+  if (/\b(sleep|safe|tonight|shelter|housing|homeless|bed|roof|apartment|rent)\b/.test(lower)) {
+    goals.push(
+      "Lock in a safe, verified bed or transitional housing contact for tonight",
+      "Assemble ID, income plan, and landlord stability packet within 7 days",
+    );
+    obstacles.push(
+      "Immediate shelter / deposit cash barrier and background screening on leases",
+      "Transportation & coordinating phone/document access right away",
+    );
+  }
+
+  if (goals.length === 0) {
+    goals.push(
+      `Translate mission into steady work & stable daily structure (${clean.slice(0, 72)})`,
+      "Build verifiable proof receipts and a clean narrative aligned with this mission",
+      "Protect weekly recovery & supervision compliance blocks first",
+    );
+  }
+
+  if (obstacles.length === 0) {
+    obstacles.push(
+      "Online background searches or record gaps overshadowing present readiness",
+      "Balancing mandatory appointments/check-ins with full-time work hours",
+    );
+  }
+
+  return {
+    inferredGoals: goals.slice(0, 3),
+    inferredObstacles: obstacles.slice(0, 3),
+    openCaseFlushed: false,
+    openCaseNotice: null,
+  };
+}
+
+export function buildApprovedEvidenceLinesFromClearance(
+  entries: Array<{
+    badgeTitle: string;
+    note: string;
+    receiptHash: string;
+    privacyScope: string;
+    hoursLogged?: number | null;
+    loggedAtIso?: string;
+  }>,
+): string[] {
+  return entries
+    .filter((entry) => entry.privacyScope === "employment_court_eligible")
+    .slice(0, 5)
+    .map((entry) => {
+      const dateTag = entry.loggedAtIso ? `${entry.loggedAtIso.slice(0, 10)} · ` : "";
+      const hrs = typeof entry.hoursLogged === "number" ? ` (${entry.hoursLogged} hrs)` : "";
+      return `${dateTag}${entry.badgeTitle}${hrs}: ${entry.note} [Receipt ${entry.receiptHash.slice(0, 12)}]`;
+    });
+}
 
 export const CLEAR_CONTENT_PRESET_TAGS = [
   "Old arrest / booking mugshot on scraper site",
@@ -312,18 +438,23 @@ export function buildMembraneFactsFromInterview(params: {
   return facts;
 }
 
-export function buildLivingNarrativeLetter(state: {
-  subjectName: string;
-  cityState: string;
-  letterAudience: string;
-  goals: [string, string, string];
-  frictions: [string, string, string];
-  topSkillProof: string;
-  discrepancies: LivingInterviewDiscrepancy[];
-}): string {
+export function buildLivingNarrativeLetter(
+  state: {
+    subjectName: string;
+    cityState: string;
+    letterAudience: string;
+    missionStatement?: string;
+    goals: [string, string, string];
+    frictions: [string, string, string];
+    topSkillProof: string;
+    discrepancies: LivingInterviewDiscrepancy[];
+  },
+  approvedEvidenceLines: string[] = [],
+): string {
   const name = state.subjectName.trim() || "Candidate";
   const location = state.cityState.trim() ? ` (${state.cityState.trim()})` : "";
   const audience = state.letterAudience || "Hiring Manager";
+  const mission = state.missionStatement?.trim() || "";
   const goalsList = state.goals.filter((g) => g.trim().length > 0);
   const proof =
     state.topSkillProof.trim() ||
@@ -334,22 +465,45 @@ export function buildLivingNarrativeLetter(state: {
       ? "Because automated online scrapes and raw background indexes often omit final context and post-record progress, I am sharing this verified summary upfront."
       : "I believe in being direct and accountable upfront so there are no surprises during a background review.";
 
-  return [
+  const lines: string[] = [
     `Dear ${audience},`,
     "",
     `My name is ${name}${location}, and I am writing to share my current context and work readiness directly. ${discrepancyLine}`,
+  ];
+
+  if (mission) {
+    lines.push(
+      "",
+      `My mission is clear: ${mission} Everything on my plan right now exists to back that direction with consistent action.`,
+    );
+  }
+
+  lines.push(
     "",
     `I have a past record that I take full ownership of without excuses. Since that time, I have focused on building verifiable stability, structured routines, and practical skills. Today, the strongest proof I bring to your team is ${proof}.`,
     "",
     goalsList.length > 0
-      ? `Over the next 90 days, my concrete goals are:\n${goalsList.map((g, i) => `  ${i + 1}. ${g}`).join("\n")}`
+      ? `Over the next 90 days, my concrete mission milestones are:\n${goalsList.map((g, i) => `  ${i + 1}. ${g}`).join("\n")}`
       : "Over the next 90 days, my focus is consistent performance, reliability, and earning long-term trust through measurable output.",
+  );
+
+  if (approvedEvidenceLines.length > 0) {
+    lines.push(
+      "",
+      "Documented Mission Evidence (User-Maintained Proof Log):",
+      ...approvedEvidenceLines.map((line) => `  - ${line}`),
+    );
+  }
+
+  lines.push(
     "",
     "I welcome any questions you may have and appreciate a fair, merit-based look at the work I can do today.",
     "",
     "Respectfully,",
     name,
-  ].join("\n");
+  );
+
+  return lines.join("\n");
 }
 
 export function rebuildResumeFromOldOrGappedInput(params: {
@@ -393,7 +547,10 @@ export function rebuildResumeFromOldOrGappedInput(params: {
   ].join("\n");
 }
 
-export function formatContextSheetDownloadText(state: LivingInterviewContextState): string {
+export function formatContextSheetDownloadText(
+  state: LivingInterviewContextState,
+  approvedEvidenceLines: string[] = [],
+): string {
   const lines: string[] = [
     "======================================================================",
     "FELON'S MELON — SPARKY LIVING CONTEXT SHEET & 3-COLUMN RECORD PACKET",
@@ -402,6 +559,11 @@ export function formatContextSheetDownloadText(state: LivingInterviewContextStat
     `Name / Working Identity: ${state.subjectName || "Member"} (${state.cityState || "US"})`,
     `Pseudonymous Rowdy Melon Handle: ${state.rowdyMelonHandle}`,
     `Delivery Email: ${state.deliveryEmail || "Local device download"}`,
+    "",
+    "----------------------------------------------------------------------",
+    "0. YOUR MISSION (NORTH STAR)",
+    "----------------------------------------------------------------------",
+    `  Mission: ${state.missionStatement?.trim() || "(Not set yet)"}`,
     "",
     "----------------------------------------------------------------------",
     "1. YOUR 3 GOALS (NEXT 90 DAYS)",
@@ -441,7 +603,9 @@ export function formatContextSheetDownloadText(state: LivingInterviewContextStat
     "----------------------------------------------------------------------",
     "4. YOUR NARRATIVE LETTER DRAFT",
     "----------------------------------------------------------------------",
-    state.generatedLetter,
+    approvedEvidenceLines.length > 0
+      ? buildLivingNarrativeLetter(state, approvedEvidenceLines)
+      : state.generatedLetter,
     "",
     "----------------------------------------------------------------------",
     "5. BILLING & RENEWAL REMINDER PROMISE (NO CARD ON FILE TODAY)",
@@ -491,6 +655,7 @@ export function createInitialLivingInterviewState(): LivingInterviewContextState
       goals: ["reentry", "momentum", "focus"],
       frictions: ["background check"],
     }).melonName,
+    missionStatement: "",
     contentToClearInput: "",
     selectedClearTags: [],
     membraneFacts: [],
@@ -523,8 +688,11 @@ export function recomputeLivingInterviewState(
   nowDate: Date = new Date(),
 ): LivingInterviewContextState {
   const openCaseCheck = detectImmediateAttorneyUrgency(
-    `${draft.contentToClearInput}\n${draft.officialRecordInput}`,
+    `${draft.missionStatement ?? ""}\n${draft.contentToClearInput}\n${draft.officialRecordInput}`,
   );
+  const safeMissionStatement = openCaseCheck.requiresImmediateAttorney
+    ? ""
+    : (draft.missionStatement ?? "");
   const safeOfficialRecord = openCaseCheck.requiresImmediateAttorney
     ? openCaseCheck.dashboardPlaceholder?.label ??
       "Pending Legal Review Placeholder (Zero Case Facts Stored)"
@@ -532,7 +700,9 @@ export function recomputeLivingInterviewState(
 
   const handleSeed = draft.goals.some((g) => g.trim().length > 0)
     ? draft.goals
-    : [draft.subjectName || "reentry", draft.cityState || "builder", "melon"];
+    : safeMissionStatement.trim()
+      ? [safeMissionStatement.trim()]
+      : [draft.subjectName || "reentry", draft.cityState || "builder", "melon"];
   const rowdyMelonHandle = generateRowdyMelonName({
     goals: handleSeed,
     frictions: draft.frictions,
@@ -573,6 +743,7 @@ export function recomputeLivingInterviewState(
 
   const nextState: LivingInterviewContextState = {
     ...draft,
+    missionStatement: safeMissionStatement,
     updatedAtIso: nowDate.toISOString(),
     rowdyMelonHandle,
     membraneFacts,

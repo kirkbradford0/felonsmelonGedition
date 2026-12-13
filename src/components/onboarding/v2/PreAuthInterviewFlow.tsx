@@ -8,8 +8,10 @@ import {
   CLEAR_CONTENT_PRESET_TAGS,
   FRICTION_STARTER_CHIPS,
   GOAL_STARTER_CHIPS,
+  MISSION_PROMPT_STARTERS,
   UPLOADED_RESUME_STORAGE_KEY,
   createInitialLivingInterviewState,
+  extractMissionGoalsAndBlockers,
   formatContextSheetDownloadText,
   loadLivingInterviewContext,
   rebuildResumeFromOldOrGappedInput,
@@ -113,6 +115,8 @@ export default function PreAuthInterviewFlow() {
         completed: true,
         subjectName: demoName,
         cityState: demoLoc,
+        missionStatement:
+          "I want steady full-time fleet diagnostic work, a clean public record packet, and peace of mind for my family.",
         contentToClearInput: demoClear,
         selectedClearTags: demoTags,
         scrapeCompleted: true,
@@ -546,9 +550,99 @@ export default function PreAuthInterviewFlow() {
           <div className="rounded-2xl border border-white/15 bg-[#0c0e12] p-6 shadow-2xl">
             {step === 1 && (
               <div className="space-y-5">
+                <div className="rounded-2xl border border-[#f59e0b]/45 bg-[#16120a] p-4">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#f59e0b]">
+                    Your Mission · Opening Question
+                  </span>
+                  <h2 className="mt-1 text-lg font-extrabold text-white">
+                    If everything we&apos;re about to do together works, what does your life look like?
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+                    Your conviction is an event in your history. Your mission is the direction of
+                    your future. Say it in your own words and Sparky will map your goals &amp;
+                    blockers underneath.
+                  </p>
+                  <textarea
+                    rows={2}
+                    value={state.missionStatement}
+                    onChange={(e) =>
+                      updateAndSave((prev) => ({
+                        ...prev,
+                        missionStatement: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g., I want to be the father my daughter deserves..."
+                    className="mt-2.5 w-full rounded-xl border border-amber-500/35 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-[#f59e0b] focus:outline-none"
+                  />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {MISSION_PROMPT_STARTERS.map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        onClick={() =>
+                          updateAndSave((prev) => ({ ...prev, missionStatement: starter }))
+                        }
+                        className="rounded-full border border-amber-500/30 bg-amber-950/30 px-2.5 py-1 text-[11px] text-amber-200 hover:border-[#f59e0b]"
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] text-zinc-400">
+                      Extracts candidate milestones into Steps 3 &amp; 4 for you to confirm or edit.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const extracted = extractMissionGoalsAndBlockers(state.missionStatement);
+                        if (extracted.openCaseFlushed) {
+                          updateAndSave((prev) => ({
+                            ...prev,
+                            missionStatement: "",
+                            openCaseFlushed: true,
+                            openCaseNotice: extracted.openCaseNotice,
+                          }));
+                          return;
+                        }
+                        updateAndSave((prev) => {
+                          const nextGoals: [string, string, string] = [...prev.goals] as [
+                            string,
+                            string,
+                            string,
+                          ];
+                          const nextFrictions: [string, string, string] = [...prev.frictions] as [
+                            string,
+                            string,
+                            string,
+                          ];
+                          extracted.inferredGoals.forEach((g, idx) => {
+                            if (!nextGoals[idx]?.trim() && idx < 3) nextGoals[idx] = g;
+                          });
+                          extracted.inferredObstacles.forEach((o, idx) => {
+                            if (!nextFrictions[idx]?.trim() && idx < 3) nextFrictions[idx] = o;
+                          });
+                          return {
+                            ...prev,
+                            goals: nextGoals,
+                            frictions: nextFrictions,
+                          };
+                        });
+                        triggerWoosh(
+                          "goals",
+                          "Mission anchored → Candidate milestones & blockers mapped for your review!",
+                        );
+                      }}
+                      className="rounded-lg bg-[#f59e0b] px-3 py-1.5 font-mono text-[11px] font-bold text-slate-950 hover:brightness-110"
+                    >
+                      Map My Mission →
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#39FF14]">
-                    Step 1 of 5 · First Question & Net Scrape
+                    Step 1 of 5 · What to Clear &amp; Net Scrape
                   </span>
                   <h1 className="mt-1 text-2xl font-extrabold text-white">
                     What content (if any) do you want cleared or kept private?
@@ -1356,6 +1450,17 @@ export default function PreAuthInterviewFlow() {
               >
                 ⬇ Download Sheet
               </button>
+            </div>
+
+            {/* YOUR MISSION ANCHOR ON CONTEXT SHEET */}
+            <div className="rounded-xl border border-[#f59e0b]/40 bg-[#16120a] p-3">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#f59e0b]">
+                Your Mission (Center Beacon)
+              </p>
+              <p className="mt-1 text-xs font-semibold text-white">
+                {state.missionStatement?.trim() ||
+                  "Waiting for opening answer — what does your life look like when this works?"}
+              </p>
             </div>
 
             {/* 3-COLUMN INITIAL DASHBOARD MEMBRANE */}
